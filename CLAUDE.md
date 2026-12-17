@@ -1,0 +1,24 @@
+# Obrero
+
+Verified directory of blue-collar workers (trabahadores) in Victorias City, Negros Occidental.
+Workers, employers and Obrero staff; barangay desks and the City PESO come later.
+User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
+
+## Stack
+- Laravel 13, PHP 8.3+, MySQL in production (SQLite locally and in tests).
+- Blade views, one hand-written stylesheet (`public/css/obrero.css`) and `public/js/obrero.js`. No Node build step, so it deploys to Hostinger shared hosting as-is.
+- Hosted at https://obrero.genovist.com (Hostinger subdomain). The main genovist.com site must never be touched.
+
+## Rules
+- The mobile number is the account: SMS code at sign-up, then a 6-digit PIN. Staff need an SMS code on every login.
+- ID and paper photos go through `App\Services\PaperStore` only: encrypted on the private `papers` disk, streamed by `PaperController`, every non-owner view written to the append-only `access_logs`.
+- Employers see a worker's first name and last initial; never the phone number unless the worker shares it.
+- Workers never pay. Never add a fee aimed at workers, or lending ads.
+- Every user-facing screen is English with Hiligaynon underneath (`<x-bi en="..." hil="..."/>`).
+- All SMS go through `App\Services\Sms\Sms` so they're logged. Keep SMS to essentials.
+- `jobs` is Laravel's queue table; job listings are `job_posts`.
+
+## Commands
+- `php artisan test`
+- `php artisan migrate --seed` (barangays and trades), `php artisan db:seed --class=DemoSeeder` (local demo data, PIN 482913)
+- `php artisan obrero:staff 09XXXXXXXXX --role=super_admin`

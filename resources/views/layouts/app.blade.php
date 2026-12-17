@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@yield('title', 'Obrero') · Obrero Victorias</title>
+<meta name="description" content="Obrero: a verified directory of trabahadores in Victorias City, Negros Occidental. Free for workers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=1">
+</head>
+<body>
+@php($me = auth()->user())
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{{ $me ? route('home') : route('landing') }}">Obrer<span>o</span></a>
+    <nav class="main" aria-label="Main">
+      @if(! $me)
+        <a href="{{ route('login') }}">Log in</a>
+        <a class="btn primary small" href="{{ route('signup') }}">Register, free</a>
+      @elseif($me->isWorker())
+        <a href="{{ route('home') }}" @class(['on' => request()->routeIs('home')])>Home</a>
+        <a href="{{ route('jobs.index') }}" @class(['on' => request()->routeIs('jobs.*')])>Jobs</a>
+        <a href="{{ route('messages.index') }}" @class(['on' => request()->routeIs('messages.*')])>Messages</a>
+        <a href="{{ route('profile.edit') }}" @class(['on' => request()->routeIs('profile.*', 'papers.*')])>Me</a>
+      @elseif($me->isEmployer())
+        <a href="{{ route('workers.index') }}" @class(['on' => request()->routeIs('workers.*')])>Find workers</a>
+        <a href="{{ route('posts.index') }}" @class(['on' => request()->routeIs('posts.*')])>My jobs</a>
+        <a href="{{ route('messages.index') }}" @class(['on' => request()->routeIs('messages.*')])>Messages</a>
+        <a href="{{ route('profile.edit') }}" @class(['on' => request()->routeIs('profile.*', 'papers.*')])>Me</a>
+      @else
+        <a href="{{ route('admin.queue') }}" @class(['on' => request()->routeIs('admin.queue', 'admin.review')])>Verification</a>
+        <a href="{{ route('admin.reports') }}" @class(['on' => request()->routeIs('admin.reports')])>Reports</a>
+        @if($me->staff_role === 'super_admin')<a href="{{ route('admin.log') }}" @class(['on' => request()->routeIs('admin.log')])>ID access log</a>@endif
+      @endif
+      @if($me)
+        <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Log out</button></form>
+      @endif
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap @yield('wrap')">
+    @if(session('status'))<div class="notice good" role="status">{{ session('status') }}</div>@endif
+    @if(session('error'))<div class="notice bad" role="alert">{{ session('error') }}</div>@endif
+    @yield('content')
+  </div>
+</main>
+<footer class="bottom">
+  <div class="wrap">
+    <p><strong>Obrero will never ask a worker for payment.</strong> <span lang="hil">Indi gid magbayad para makakuha sang obra.</span></p>
+    <a href="{{ route('safety') }}">Safety center</a><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('terms') }}">Terms of use</a>
+    <p class="small">Victorias City, Negros Occidental · In danger now? Call 911 · DOLE hotline 1349</p>
+  </div>
+</footer>
+<script src="{{ asset('js/obrero.js') }}?v=1" defer></script>
+</body>
+</html>

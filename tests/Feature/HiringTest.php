@@ -1,0 +1,143 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Application;
+use App\Models\Conversation;
+use App\Models\JobPost;
+use App\Models\Trade;
+use App\Services\ScamCheck;
+use Tests\TestCase;
+
+class HiringTest extends TestCase
+{
+    public function test_directory_shows_only_verified_visible_workers(): void
+    {
+        $this->worker('verified', ['first_name' => 'Verified']);
+        $this->worker('pending', ['first_name' => 'Pending']);
+        $this->worker('verified', ['first_name' => 'Hidden', 'hidden' => true]);
+
+        $this->actingAs($this->employer())->get('/hire/workers')
+            ->assertOk()->assertSee('Verified E.')->assertDontSee('Pending E.')->assertDontSee('Hidden E.');
+    }
+
+    public function test_directory_never_shows_a_workers_phone_or_full_last_name(): void
+    {
+        $worker = $this->worker();
+        $this->actingAs($this->employer())->get("/hire/workers/{$worker->id}")
+            ->assertOk()->assertDontSee($worker->phone)->assertDontSee('Espinosa');
+    }
+
+    public function test_unverified_employer_cannot_message_or_post(): void
+    {
+        $worker = $this->worker();
+        $employer = $this->employer('pending');
+
+        $this->actingAs($employer)->post("/hire/workers/{$worker->id}/contact", ['body' => 'Hello'])->assertForbidden();
+        $this->post('/hire/jobs', $this->jobData())->assertSessionHasErrors('title');
+        $this->assertSame(0, JobPost::count());
+    }
+
+    public function test_employer_posts_a_job_and_worker_applies(): void
+    {
+        $employer = $this->employer();
+        $worker = $this->worker();
+
+        $this->actingAs($employer)->post('/hire/jobs', $this->jobData())->assertRedirect();
+        $job = JobPost::first();
+
+        $this->actingAs($worker)->get('/home')->assertSee('Roof framing');
+        $this->get('/jobs')->assertSee('Roof framing');
+        $this->post("/jobs/{$job->id}/apply")->assertSessionHasNoErrors();
+        $this->post("/jobs/{$job->id}/apply"); // twice is fine
+        $this->assertSame(1, Application::count());
+        $this->assertDatabaseHas('sms_logs', ['phone' => $employer->phone, 'kind' => 'application']);
+
+        $this->actingAs($employer)->get("/hire/jobs/{$job->id}")->assertSee('Teodoro E.');
+    }
+
+    public function test_job_closes_when_every_slot_is_agreed_and_decline_sends_sms(): void
+    {
+        $employer = $this->employer();
+        $this->actingAs($employer)->post('/hire/jobs', $this->jobData(['workers_needed' => 1]));
+        $job = JobPost::first();
+        $a = Application::create(['job_post_id' => $job->id, 'worker_id' => $this->worker()->id]);
+        $b = Application::create(['job_post_id' => $job->id, 'worker_id' => $this->worker()->id]);
+
+        $this->post("/hire/applications/{$b->id}", ['stage' => 'declined']);
+        $this->assertDatabaseHas('sms_logs', ['phone' => $b->worker->phone, 'kind' => 'declined']);
+
+        $this->post("/hire/applications/{$a->id}", ['stage' => 'agreed']);
+        $this->assertSame('closed', $job->fresh()->status);
+    }
+
+    public function test_employer_cannot_touch_another_employers_job(): void
+    {
+        $this->actingAs($this->employer())->post('/hire/jobs', $this->jobData());
+        $job = JobPost::first();
+
+        $this->actingAs($this->employer())->get("/hire/jobs/{$job->id}")->assertNotFound();
+        $this->post("/hire/jobs/{$job->id}/close")->assertNotFound();
+    }
+
+    public function test_boosted_jobs_come_first(): void
+    {
+        $employer = $this->employer();
+        $this->actingAs($employer)->post('/hire/jobs', $this->jobData(['title' => 'Plain job']));
+        $this->post('/hire/jobs', $this->jobData(['title' => 'Boosted job']));
+        JobPost::where('title', 'Boosted job')->first()->forceFill(['boosted_until' => now()->addDays(7), 'created_at' => now()->subDay()])->save();
+
+        $this->assertSame('Boosted job', JobPost::board()->first()->title);
+    }
+
+    public function test_messages_scam_warning_and_number_sharing(): void
+    {
+        $employer = $this->employer();
+        $worker = $this->worker();
+
+        $this->actingAs($employer)->post("/hire/workers/{$worker->id}/contact", [
+            'body' => 'Hired ka na. Magpadala lang ng ₱1,500 processing fee sa GCash.',
+        ])->assertRedirect();
+        $conversation = Conversation::first();
+
+        $this->actingAs($worker)->get("/messages/{$conversation->id}")
+            ->assertSee('This looks like a scam')->assertDontSee($worker->prettyPhone());
+
+        $this->post("/messages/{$conversation->id}/share-number");
+        $this->actingAs($employer)->get("/messages/{$conversation->id}")->assertSee($worker->prettyPhone());
+
+        // Outsiders can't read it, and employers can't share the worker's number.
+        $this->post("/messages/{$conversation->id}/share-number")->assertForbidden();
+        $this->actingAs($this->worker())->get("/messages/{$conversation->id}")->assertNotFound();
+    }
+
+    public function test_scam_check_patterns(): void
+    {
+        $this->assertTrue(ScamCheck::looksLikeFee('bayad muna 500 bago mag start'));
+        $this->assertTrue(ScamCheck::looksLikeFee('Send the deposit via GCash'));
+        $this->assertFalse(ScamCheck::looksLikeFee('Can you start Monday? 6 days, ₱700 a day.'));
+    }
+
+    public function test_reports_reach_safety_staff_only(): void
+    {
+        $worker = $this->worker();
+        $employer = $this->employer();
+
+        $this->actingAs($worker)->post("/report/{$employer->id}", ['type' => 'unpaid', 'details' => 'Two days unpaid.'])->assertRedirect('/home');
+
+        $this->actingAs(\App\Models\User::factory()->staff('verifier')->create())->get('/admin/reports')->assertForbidden();
+        $this->actingAs(\App\Models\User::factory()->staff('safety')->create())->get('/admin/reports')->assertOk()->assertSee('Two days unpaid.');
+    }
+
+    private function jobData(array $overrides = []): array
+    {
+        return $overrides + [
+            'title' => 'Roof framing, 2-storey house',
+            'trade_id' => Trade::where('slug', 'carpenter')->first()->id,
+            'workers_needed' => 2,
+            'daily_rate' => 700,
+            'barangay_id' => \App\Models\Barangay::first()->id,
+            'details' => 'Six days, materials provided.',
+        ];
+    }
+}
