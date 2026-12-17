@@ -1,1 +1,47 @@
-# obrero
+# Obrero
+
+**Skills first. Diploma optional.** *Ang pangabuhi indi nagasukot sang diploma.*
+
+Obrero is a verified directory of trabahadores in Victorias City, Negros Occidental. Workers join free, send their bio data, barangay clearance and a valid ID, and a person checks them by hand. Employers find verified workers nearby, message them, and post jobs.
+
+Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
+
+## What's in this first version
+
+- **Sign-up and login by mobile number:** SMS code, then a 6-digit PIN. Consent to keep IDs is recorded. Staff need an SMS code on every login.
+- **Workers:** profile (trades, years, daily rate, barangay), paper uploads (shrunk on the phone to under 300 KB), status of verification, job board, apply, available or hidden.
+- **Employers:** household or business, papers, find verified workers (search and filters), message workers, post jobs, review applicants (shortlist, agreed, declined with a polite SMS), jobs close when every slot is filled.
+- **Safety:** scam warning when a message asks a worker for a fee, private reports, worker-only number sharing, safety center, draft privacy policy and terms.
+- **Staff:** verification queue, clear or return each paper with a reason (sent by SMS), approve or reject, reports with suspend and ban, and an append-only log of every ID view (super admin).
+- **Data:** Victorias City's 26 barangays and 12 trades, with license rules for electricians, drivers and caregivers.
+
+Not yet: barangay desks, City PESO dashboard, job agreements and reviews, boosts and payments (PayMongo).
+
+## Run it locally
+
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan db:seed --class=DemoSeeder   # sample workers, an employer and a staff account (PIN 482913)
+php artisan serve
+```
+
+SMS are written to `storage/logs/laravel.log` while `SMS_DRIVER=log`. Run the tests with `php artisan test`.
+
+Demo logins (PIN 482913): worker 09990000011, employer 09990000021, staff 09990000001 (then read the code from the log).
+
+## Deploy to Hostinger (obrero.genovist.com)
+
+1. In hPanel, add the subdomain **obrero.genovist.com** (free) and turn on SSL. Set its PHP version to 8.3 or newer.
+2. Create a MySQL database and user for Obrero in hPanel.
+3. Over SSH, clone this repository outside the web folder, for example `~/obrero`, then run `composer install --no-dev --optimize-autoloader`.
+4. Point the subdomain's web root at `~/obrero/public` (or replace its `public_html` folder with a link to it).
+5. Create `.env` on the server from `.env.example` with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://obrero.genovist.com`, the MySQL details (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`), and `SMS_DRIVER=semaphore` with your Semaphore key. Run `php artisan key:generate`. Never commit `.env`.
+6. Run `php artisan migrate --force --seed`, then `php artisan config:cache route:cache view:cache`.
+7. Create your own account: `php artisan obrero:staff 09XXXXXXXXX --role=super_admin`.
+8. Add a cron job in hPanel: `* * * * * cd ~/obrero && php artisan schedule:run >> /dev/null 2>&1`.
+
+**Back up `APP_KEY`.** Paper photos are encrypted with it; if it's lost, the photos can't be opened.
