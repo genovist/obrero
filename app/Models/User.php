@@ -12,7 +12,9 @@ class User extends Authenticatable
     use HasFactory;
 
     public const WORKER = 'worker';
+
     public const EMPLOYER = 'employer';
+
     public const STAFF = 'staff';
 
     protected $fillable = ['phone', 'pin', 'role', 'staff_role', 'status', 'consented_at', 'last_login_at'];
@@ -25,6 +27,8 @@ class User extends Authenticatable
             'pin' => 'hashed',
             'consented_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'pin_must_change' => 'boolean',
         ];
     }
 
@@ -62,6 +66,15 @@ class User extends Authenticatable
     public function isEmployer(): bool
     {
         return $this->role === self::EMPLOYER;
+    }
+
+    /** PINs too easy to guess, refused everywhere a PIN is chosen. */
+    public const WEAK_PINS = ['123456', '000000', '111111', '654321', '123123', '121212', '112233'];
+
+    /** True when the number was confirmed with an SMS code (false while sign-up runs without SMS). */
+    public function phoneConfirmed(): bool
+    {
+        return $this->phone_verified_at !== null;
     }
 
     public function isStaff(): bool

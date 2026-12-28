@@ -21,7 +21,7 @@
   <tbody>
   @forelse($profiles as $p)
     <tr>
-      <td><strong>{{ $p->fullName() }}</strong><br><span class="small muted">
+      <td><strong>{{ $p->fullName() }}</strong>@unless($p->user->phoneConfirmed()) <span class="badge warn">number not confirmed</span>@endunless<br><span class="small muted">
         @if($tab === 'workers'){{ $p->trades->pluck('name')->join(', ') }} · {{ $p->years_experience }} yrs @else{{ ucfirst($p->kind) }}@if($p->business_name) · {{ $p->business_name }}@endif @endif</span></td>
       <td>{{ $p->barangay?->label() }}</td>
       <td class="small">@foreach($p->user->documents->where('status', '!=', 'deleted')->whereNotIn('type', ['work_photo']) as $d)

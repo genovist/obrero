@@ -10,7 +10,7 @@ User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 - Hosted at https://obrero.genovist.com (Hostinger subdomain). The main genovist.com site must never be touched.
 
 ## Rules
-- The mobile number is the account: SMS code at sign-up, then a 6-digit PIN. Staff need an SMS code on every login.
+- The mobile number is the account: SMS code at sign-up, then a 6-digit PIN. Staff need an SMS code on every login. `SMS_CODES=false` (live for now, no paid SMS) skips the codes; numbers are then kept unconfirmed (`phone_verified_at` null) and flagged to staff. Forgotten PINs: staff give a temporary PIN after an ID check (`/admin/accounts`).
 - ID and paper photos go through `App\Services\PaperStore` only: encrypted on the private `papers` disk, streamed by `PaperController`, every non-owner view written to the append-only `access_logs`.
 - Employers see a worker's first name and last initial; never the phone number unless the worker shares it.
 - Workers never pay. Never add a fee aimed at workers, or lending ads.
@@ -22,4 +22,4 @@ User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 ## Commands
 - `php artisan test`
 - `php artisan migrate --seed` (barangays and trades), `php artisan db:seed --class=DemoSeeder` (local demo data, PIN 482913)
-- `php artisan obrero:staff 09XXXXXXXXX --role=super_admin`
+- `php artisan obrero:promote 09XXXXXXXXX --role=super_admin` (an account made on the website becomes staff), or `php artisan obrero:staff 09XXXXXXXXX --role=super_admin` (asks for a PIN)

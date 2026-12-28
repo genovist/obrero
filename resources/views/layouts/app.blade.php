@@ -32,6 +32,7 @@
       @else
         <a href="{{ route('admin.queue') }}" @class(['on' => request()->routeIs('admin.queue', 'admin.review')])>Verification</a>
         <a href="{{ route('admin.reports') }}" @class(['on' => request()->routeIs('admin.reports')])>Reports</a>
+        <a href="{{ route('admin.accounts') }}" @class(['on' => request()->routeIs('admin.accounts')])>Accounts</a>
         @if($me->staff_role === 'super_admin')<a href="{{ route('admin.log') }}" @class(['on' => request()->routeIs('admin.log')])>ID access log</a>@endif
       @endif
       @if($me)

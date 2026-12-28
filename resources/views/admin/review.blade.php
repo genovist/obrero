@@ -8,6 +8,9 @@
       {{ $profile->barangay?->label() }} · {{ $subject->prettyPhone() }}</p></div>
   <span class="badge">{{ $profile->status }}</span>
 </div>
+@unless($subject->phoneConfirmed())
+<div class="notice bad small"><strong>Number not confirmed by SMS.</strong> Call or text {{ $subject->prettyPhone() }} and check that the person who answers is {{ $profile->first_name }} before you approve.</div>
+@endunless
 <div class="notice small">Checklist: the name matches on every paper · the clearance is under 6 months old · photos are legible · the barangay is in Victorias City. For licensed trades, check the number against TESDA, PRC or LTO. <strong>Every view is logged.</strong></div>
 @error('approve')<div class="notice bad">{{ $message }}</div>@enderror
 <div class="grid cols-2">

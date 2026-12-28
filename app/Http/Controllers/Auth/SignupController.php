@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Sign-up: pick a side, mobile number, SMS code, then a 6-digit PIN and consent.
+ * With SMS_CODES=false the code step is skipped and the number stays "not confirmed" for staff.
  * Progress is kept in the session under "signup".
  */
 class SignupController extends Controller
@@ -38,8 +39,15 @@ class SignupController extends Controller
                 ->with('status', 'This number already has an account. Log in with your PIN.');
         }
 
+        // Without SMS codes, the number is saved as "not confirmed" and staff check it by phone.
+        if (! config('services.sms.codes')) {
+            $request->session()->put('signup', ['role' => $data['role'], 'phone' => $phone, 'verified' => true, 'confirmed' => false]);
+
+            return redirect()->route('signup.pin');
+        }
+
         $this->otp->send($phone, 'signup');
-        $request->session()->put('signup', ['role' => $data['role'], 'phone' => $phone, 'verified' => false]);
+        $request->session()->put('signup', ['role' => $data['role'], 'phone' => $phone, 'verified' => false, 'confirmed' => false]);
 
         return redirect()->route('signup.code');
     }
@@ -55,7 +63,7 @@ class SignupController extends Controller
     public function resend(Request $request)
     {
         $signup = $request->session()->get('signup');
-        abort_unless($signup, 404);
+        abort_unless($signup && config('services.sms.codes'), 404);
         $this->otp->send($signup['phone'], 'signup');
 
         return back()->with('status', 'We sent a new code.');
@@ -75,6 +83,7 @@ class SignupController extends Controller
         }
 
         $request->session()->put('signup.verified', true);
+        $request->session()->put('signup.confirmed', true);
 
         return redirect()->route('signup.pin');
     }
@@ -102,8 +111,14 @@ class SignupController extends Controller
             '*.accepted' => 'Tick all three boxes to continue.',
         ]);
 
-        if (in_array($request->input('pin'), ['123456', '000000', '111111', '654321', '123123'], true)) {
+        if (in_array($request->input('pin'), User::WEAK_PINS, true)) {
             return back()->withErrors(['pin' => 'That PIN is too easy to guess. Pick another.']);
+        }
+
+        if (User::where('phone', $signup['phone'])->exists()) {
+            $request->session()->forget('signup');
+
+            return redirect()->route('login')->with('status', 'This number already has an account. Log in with your PIN.');
         }
 
         $user = User::create([
@@ -113,6 +128,7 @@ class SignupController extends Controller
             'consented_at' => now(),
             'last_login_at' => now(),
         ]);
+        $user->forceFill(['phone_verified_at' => ($signup['confirmed'] ?? false) ? now() : null])->save();
 
         $request->session()->forget('signup');
         Auth::login($user);
