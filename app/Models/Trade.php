@@ -9,15 +9,15 @@ use Illuminate\Support\Collection;
 /** One kind of work, such as Carpenter or Bookkeeper. Each belongs to one category. */
 class Trade extends Model
 {
-    /** In display order: key => [English, Hiligaynon]. The comments give the "collar" each one covers. */
+    /** In display order: key => [English, Hiligaynon, "collar" colors it covers]. Only the About page shows the colors. */
     public const CATEGORIES = [
-        'build' => ['Construction and repair', 'Konstruksyon kag pagkay-o'], // blue
-        'labor' => ['Farm, driving and heavy work', 'Uma, pagmaneho kag mabug-at nga obra'], // blue, black
-        'service' => ['Home, care and service', 'Balay, pag-atipan kag serbisyo'], // pink
-        'office' => ['Office work', 'Obra sa opisina'], // white
-        'tech' => ['Computer and technical', 'Kompyuter kag teknikal'], // new, gray, purple
-        'green' => ['Green jobs', 'Obra para sa kapalibutan'], // green
-        'creative' => ['Freelance and creative', 'Freelance kag mamugnaon nga obra'], // no-collar
+        'build' => ['Construction and repair', 'Konstruksyon kag pagkay-o', ['Blue']],
+        'labor' => ['Farm, driving and heavy work', 'Uma, pagmaneho kag mabug-at nga obra', ['Blue', 'Black']],
+        'service' => ['Home, care and service', 'Balay, pag-atipan kag serbisyo', ['Pink']],
+        'office' => ['Office work', 'Obra sa opisina', ['White']],
+        'tech' => ['Computer and technical', 'Kompyuter kag teknikal', ['New', 'Gray', 'Purple']],
+        'green' => ['Green jobs', 'Obra para sa kapalibutan', ['Green']],
+        'creative' => ['Freelance and creative', 'Freelance kag mamugnaon nga obra', ['No']],
     ];
 
     public $timestamps = false;

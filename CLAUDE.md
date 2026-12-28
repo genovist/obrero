@@ -16,7 +16,7 @@ User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 - Workers never pay. Never add a fee aimed at workers, or lending ads.
 - Every user-facing screen is English with Hiligaynon underneath (`<x-bi en="..." hil="..."/>`).
 - All SMS go through `App\Services\Sms\Sms` so they're logged. Keep SMS to essentials.
-- Kinds of work are `trades`, grouped by `Trade::CATEGORIES`; the list lives in `DatabaseSeeder`. Show plain category names, never "collar" colors. Trades that legally need a government license checked first (nurse, teacher, security guard) stay out until that check is enforced.
+- Kinds of work are `trades`, grouped by `Trade::CATEGORIES`; the list lives in `DatabaseSeeder`. Show plain category names; "collar" colors appear only on the About page (`/about`). Trades that legally need a government license checked first (nurse, teacher, security guard) stay out until that check is enforced.
 - `jobs` is Laravel's queue table; job listings are `job_posts`.
 
 ## Commands

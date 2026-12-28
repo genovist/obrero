@@ -100,6 +100,11 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .group summary .hil { font-weight: 400; }
 .group summary:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
 .group .chips { padding: 4px 14px 14px; }
+.group p { padding: 0 14px 14px; margin: 0; }
+.collar { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 600; font-size: .88rem; }
+.collar::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); background: var(--dot, #fff); }
+.collar.blue { --dot: #2f5fa8; } .collar.black { --dot: #23201c; } .collar.pink { --dot: #e58aa8; } .collar.new { --dot: #2a9d9a; }
+.collar.gray { --dot: #8c8c8c; } .collar.purple { --dot: #7a4fa3; } .collar.green { --dot: #3f8a4c; } .collar.no { --dot: transparent; }
 .pin { letter-spacing: .5em; font-size: 1.5rem !important; text-align: center; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 20px; font: 700 1rem var(--sans);

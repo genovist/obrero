@@ -49,5 +49,6 @@
         <p class="small" style="margin:0">{{ $group->pluck('name')->join(' · ') }}</p></div>
     @endforeach
   </div>
+  <p style="margin-top:16px"><a href="{{ route('about') }}#jobs">What each group covers, and common questions</a></p>
 </section>
 @endsection

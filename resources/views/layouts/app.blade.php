@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif&display=swap">
-<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=1">
+<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=2">
 </head>
 <body>
 @php($me = auth()->user())
@@ -17,6 +17,7 @@
     <a class="brand" href="{{ $me ? route('home') : route('landing') }}">Obrer<span>o</span></a>
     <nav class="main" aria-label="Main">
       @if(! $me)
+        <a href="{{ route('about') }}" @class(['on' => request()->routeIs('about')])>About</a>
         <a href="{{ route('login') }}">Log in</a>
         <a class="btn primary small" href="{{ route('signup') }}">Register, free</a>
       @elseif($me->isWorker())
@@ -51,7 +52,7 @@
 <footer class="bottom">
   <div class="wrap">
     <p><strong>Obrero will never ask a worker for payment.</strong> <span lang="hil">Indi gid magbayad para makakuha sang obra.</span></p>
-    <a href="{{ route('safety') }}">Safety center</a><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('terms') }}">Terms of use</a>
+    <a href="{{ route('about') }}">About and FAQ</a><a href="{{ route('safety') }}">Safety center</a><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('terms') }}">Terms of use</a>
     <p class="small">Victorias City, Negros Occidental · In danger now? Call 911 · DOLE hotline 1349</p>
   </div>
 </footer>
