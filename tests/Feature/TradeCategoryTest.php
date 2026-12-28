@@ -28,6 +28,15 @@ class TradeCategoryTest extends TestCase
             ->assertSee('Green jobs')->assertSee('Solar panel installer')->assertSee('Tigtakod sang solar panel');
     }
 
+    public function test_about_page_explains_every_group_and_is_linked(): void
+    {
+        $this->get('/')->assertSee(route('about'));
+        $page = $this->get('/about')->assertOk()->assertSee('Common questions');
+        foreach (Trade::CATEGORIES as [$en, $hil, $collars]) {
+            $page->assertSee($en)->assertSee($hil)->assertSee($collars[0].'-collar');
+        }
+    }
+
     public function test_job_board_filters_by_category_and_by_trade(): void
     {
         $this->openJob('bookkeeper', 'Books for a small store');

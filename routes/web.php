@@ -17,6 +17,7 @@ use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'landing'])->name('landing');
+Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/safety', [HomeController::class, 'safety'])->name('safety');
 Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
