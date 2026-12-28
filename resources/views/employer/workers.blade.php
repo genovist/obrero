@@ -5,8 +5,8 @@
   <aside>
     <form method="get" class="card stack">
       <h3>Filters</h3>
-      <div><label for="trade">Trade</label><select id="trade" name="trade"><option value="">All trades</option>
-        @foreach($trades as $t)<option value="{{ $t->id }}" @selected(request('trade') == $t->id)>{{ $t->name }}</option>@endforeach</select></div>
+      <div><label for="trade"><x-bi en="Kind of work" hil="Klase sang obra"/></label><select id="trade" name="trade"><option value="">All kinds of work</option>
+        <x-trade-options :groups="$trades" :selected="request('trade')" any/></select></div>
       <div><label for="barangay">Barangay</label><select id="barangay" name="barangay"><option value="">All of Victorias</option>
         @foreach($barangays as $b)<option value="{{ $b->id }}" @selected(request('barangay') == $b->id)>{{ $b->label() }}</option>@endforeach</select></div>
       <div><label for="max_rate">Up to ₱ per day</label><input id="max_rate" type="number" name="max_rate" min="100" value="{{ request('max_rate') }}"></div>
@@ -18,7 +18,7 @@
   <section>
     <form method="get" class="row" style="margin-bottom:12px">
       <label for="q" style="margin:0">Search</label>
-      <input id="q" type="search" name="q" value="{{ request('q') }}" placeholder='Search a trade or barangay, like "carpenter Gawahon"' style="flex:1;min-width:200px">
+      <input id="q" type="search" name="q" value="{{ request('q') }}" placeholder='Search a job or barangay, like "carpenter Gawahon"' style="flex:1;min-width:200px">
       <button class="btn primary small" type="submit">Search</button>
     </form>
     <p><strong>{{ $workers->total() }} verified {{ \Illuminate\Support\Str::plural('worker', $workers->total()) }}</strong> in Victorias City</p>

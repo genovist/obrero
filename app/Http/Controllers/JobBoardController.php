@@ -15,13 +15,13 @@ class JobBoardController extends Controller
     public function index(Request $request)
     {
         $jobs = JobPost::board()->with(['trade', 'barangay', 'employer.employerProfile'])
-            ->when($request->query('trade'), fn ($q, $t) => $q->where('trade_id', $t))
+            ->when($request->query('trade'), fn ($q, $t) => $q->whereHas('trade', fn ($x) => $x->matching($t)))
             ->when($request->query('barangay'), fn ($q, $b) => $q->where('barangay_id', $b))
             ->paginate(20)->withQueryString();
 
         return view('jobs.index', [
             'jobs' => $jobs,
-            'trades' => Trade::options(),
+            'trades' => Trade::grouped(),
             'barangays' => Barangay::options(),
             'applied' => Application::where('worker_id', $request->user()->id)->pluck('job_post_id')->all(),
         ]);

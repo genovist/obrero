@@ -21,7 +21,7 @@ class HomeController extends Controller
             'verifiedWorkers' => WorkerProfile::searchable()->count(),
             'barangays' => Barangay::count(),
             'openJobs' => JobPost::where('status', 'open')->count(),
-            'trades' => Trade::options(),
+            'trades' => Trade::grouped(),
             'featured' => WorkerProfile::searchable()->with(['trades', 'barangay'])->inRandomOrder()->limit(3)->get(),
         ]);
     }

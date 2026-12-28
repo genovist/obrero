@@ -41,9 +41,13 @@
 </section>
 
 <section style="margin-top:40px">
-  <h2>Trades on Obrero</h2>
-  <div class="chips">
-    @foreach($trades as $t)<span class="badge">{{ $t->name }}</span>@endforeach
+  <h2>Jobs on Obrero <span class="hil" lang="hil">Mga obra sa Obrero</span></h2>
+  <div class="grid cols-2">
+    @foreach($trades as $key => $group)
+      @php([$en, $hil] = \App\Models\Trade::CATEGORIES[$key])
+      <div class="card soft"><h3><x-bi :en="$en" :hil="$hil"/></h3>
+        <p class="small" style="margin:0">{{ $group->pluck('name')->join(' · ') }}</p></div>
+    @endforeach
   </div>
 </section>
 @endsection

@@ -1,6 +1,6 @@
 # Obrero
 
-Verified directory of blue-collar workers (trabahadores) in Victorias City, Negros Occidental.
+Verified directory of workers (trabahadores), blue-collar first plus service, office, tech, green and freelance work, in Victorias City, Negros Occidental.
 Workers, employers and Obrero staff; barangay desks and the City PESO come later.
 User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
@@ -16,6 +16,7 @@ User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 - Workers never pay. Never add a fee aimed at workers, or lending ads.
 - Every user-facing screen is English with Hiligaynon underneath (`<x-bi en="..." hil="..."/>`).
 - All SMS go through `App\Services\Sms\Sms` so they're logged. Keep SMS to essentials.
+- Kinds of work are `trades`, grouped by `Trade::CATEGORIES`; the list lives in `DatabaseSeeder`. Show plain category names, never "collar" colors. Trades that legally need a government license checked first (nurse, teacher, security guard) stay out until that check is enforced.
 - `jobs` is Laravel's queue table; job listings are `job_posts`.
 
 ## Commands

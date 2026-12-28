@@ -90,6 +90,16 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .chips input:checked + span { color: #fff; }
 .chips label:has(input:checked) { background: var(--clay); border-color: var(--clay); color: #fff; }
 .chips label:has(input:focus-visible) { outline: 3px solid var(--clay); outline-offset: 2px; }
+.chips .hil { font-weight: 400; font-size: .8em; }
+.chips label:has(input:checked) .hil { color: #fff; }
+.group { border: 2px solid var(--soft); border-radius: var(--radius); margin-bottom: 8px; background: #fff; }
+.group summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 10px 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.group summary::-webkit-details-marker { display: none; }
+.group summary::after { content: "+"; font-size: 1.5rem; line-height: 1; color: var(--clay-dark); }
+.group[open] summary::after { content: "\2212"; }
+.group summary .hil { font-weight: 400; }
+.group summary:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.group .chips { padding: 4px 14px 14px; }
 .pin { letter-spacing: .5em; font-size: 1.5rem !important; text-align: center; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 20px; font: 700 1rem var(--sans);

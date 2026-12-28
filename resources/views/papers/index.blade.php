@@ -17,7 +17,7 @@
     <div class="row spread">
       <h3 style="margin:0"><x-bi :en="$label[0]" :hil="$label[1]"/></h3>
       @if(in_array($type, $required, true))<span class="badge">Required</span>
-      @elseif($type === 'license')<span class="badge warn">Needed for your trade</span>
+      @elseif($type === 'license')<span class="badge warn">Needed for your work</span>
       @else<span class="badge">Optional</span>@endif
     </div>
     @if($type === 'valid_id')<p class="small muted">PhilSys, UMID, driver's license or voter's ID.</p>@endif
