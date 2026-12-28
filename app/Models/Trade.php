@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 /** One kind of work, such as Carpenter or Bookkeeper. Each belongs to one category. */
 class Trade extends Model
 {
-    /** In display order: key => [English, Hiligaynon, "collar" colors it covers]. Only the About page shows the colors. */
+    /** In display order: key => [English, Hiligaynon, "collar" colors it covers]. Only partials/job-groups shows the colors. */
     public const CATEGORIES = [
         'build' => ['Construction and repair', 'Konstruksyon kag pagkay-o', ['Blue']],
         'labor' => ['Farm, driving and heavy work', 'Uma, pagmaneho kag mabug-at nga obra', ['Blue', 'Black']],

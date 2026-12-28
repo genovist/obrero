@@ -28,12 +28,14 @@ class TradeCategoryTest extends TestCase
             ->assertSee('Green jobs')->assertSee('Solar panel installer')->assertSee('Tigtakod sang solar panel');
     }
 
-    public function test_about_page_explains_every_group_and_is_linked(): void
+    public function test_logged_out_visitors_see_every_group_and_its_colors_on_home_and_about(): void
     {
-        $this->get('/')->assertSee(route('about'));
-        $page = $this->get('/about')->assertOk()->assertSee('Common questions');
+        $home = $this->get('/')->assertOk()->assertSee(route('about'));
+        $about = $this->get('/about')->assertOk()->assertSee('Common questions');
         foreach (Trade::CATEGORIES as [$en, $hil, $collars]) {
-            $page->assertSee($en)->assertSee($hil)->assertSee($collars[0].'-collar');
+            foreach ([$home, $about] as $page) {
+                $page->assertSee($en)->assertSee($hil)->assertSee($collars[0].'-collar');
+            }
         }
     }
 

@@ -8,14 +8,7 @@
 <section id="jobs" style="margin-top:32px">
   <h2>What jobs are on Obrero? <span class="hil" lang="hil">Ano ang mga obra sa Obrero?</span></h2>
   <p>People sometimes sort jobs by "collar" color, like blue-collar for hands-on work and white-collar for office work. Obrero uses plain names instead. Here is each group and the colors it covers.</p>
-  <div class="grid cols-2">
-    @foreach($trades as $key => $group)
-      @php([$en, $hil, $collars] = \App\Models\Trade::CATEGORIES[$key])
-      <div class="card soft"><h3><x-bi :en="$en" :hil="$hil"/></h3>
-        <p style="margin-bottom:8px">@foreach($collars as $c)<span class="collar {{ strtolower($c) }}">{{ $c }}-collar</span>@endforeach</p>
-        <p class="small" style="margin:0">{{ $group->pluck('name')->join(' · ') }}</p></div>
-    @endforeach
-  </div>
+  @include('partials.job-groups')
 </section>
 
 <section id="faq" style="margin-top:40px">
