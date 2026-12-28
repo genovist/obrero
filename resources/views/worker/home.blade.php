@@ -49,7 +49,7 @@
       @forelse($jobs as $job)
         @include('jobs._card')
       @empty
-        <div class="card soft"><p><strong>No jobs in your trade right now.</strong> New jobs are posted most days. We'll send you an SMS when an employer messages you.</p>
+        <div class="card soft"><p><strong>No jobs for your kind of work right now.</strong> New jobs are posted most days. We'll send you an SMS when an employer messages you.</p>
           <a href="{{ route('jobs.index') }}">See all jobs</a></div>
       @endforelse
     </div>

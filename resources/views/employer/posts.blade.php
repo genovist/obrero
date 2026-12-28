@@ -3,7 +3,7 @@
 @section('content')
 <div class="row spread"><h1>My jobs</h1><a class="btn primary" href="{{ route('posts.create') }}">Post a job</a></div>
 <table class="table card">
-  <thead><tr><th>Job</th><th>Trade</th><th>Rate</th><th>Applied</th><th>Status</th></tr></thead>
+  <thead><tr><th>Job</th><th>Kind of work</th><th>Rate</th><th>Applied</th><th>Status</th></tr></thead>
   <tbody>
   @forelse($posts as $p)
     <tr><td><a href="{{ route('posts.show', $p) }}">{{ $p->title }}</a><br><span class="small muted">{{ $p->barangay->label() }} · {{ $p->created_at->format('j M') }}</span></td>

@@ -21,15 +21,22 @@
       @foreach($barangays as $b)<option value="{{ $b->id }}" @selected(old('barangay_id', $profile?->barangay_id) == $b->id)>{{ $b->label() }}</option>@endforeach
     </select><x-field-error name="barangay_id"/></div>
   <fieldset class="field" style="border:0;padding:0">
-    <legend style="font-weight:600;margin-bottom:8px">Trade (tap up to 4) <span class="hil" lang="hil">Imo obra</span></legend>
+    <legend style="font-weight:600;margin-bottom:8px"><x-bi en="Your work (choose up to 4)" hil="Imo obra (pili tubtob 4)"/></legend>
     @php($mine = old('trades', $profile?->trades->pluck('id')->all() ?? []))
-    <div class="chips">
-      @foreach($trades as $t)
-        <label><input type="checkbox" name="trades[]" value="{{ $t->id }}" @checked(in_array($t->id, $mine))><span>{{ $t->name }}</span></label>
-      @endforeach
-    </div>
+    <p class="small muted"><x-bi en="Tap a group to see its jobs." hil="Pinduta ang grupo para makita ang mga obra."/></p>
+    @foreach($trades as $key => $group)
+      @php([$en, $hil] = \App\Models\Trade::CATEGORIES[$key])
+      <details class="group" @if($group->whereIn('id', $mine)->isNotEmpty()) open @endif>
+        <summary><span class="btn-col"><x-bi :en="$en" :hil="$hil"/></span></summary>
+        <div class="chips">
+          @foreach($group as $t)
+            <label><input type="checkbox" name="trades[]" value="{{ $t->id }}" @checked(in_array($t->id, $mine))><span class="btn-col"><x-bi :en="$t->name" :hil="$t->name_hil"/></span></label>
+          @endforeach
+        </div>
+      </details>
+    @endforeach
     <x-field-error name="trades"/>
-    <p class="small muted" style="margin-top:8px">Electrician, driver and caregiver need a license or certificate. You'll add it with your papers.</p>
+    <p class="small muted" style="margin-top:8px">{{ $trades->flatten()->filter->needsLicense()->pluck('name')->join(', ', ' and ') }} need a license or certificate. You'll add it with your papers.</p>
   </fieldset>
   <div class="grid cols-2">
     <div class="field"><label for="years_experience">Years of experience</label>
