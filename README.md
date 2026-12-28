@@ -8,7 +8,7 @@ Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
 ## What's in this first version
 
-- **Sign-up and login by mobile number:** SMS code, then a 6-digit PIN. Consent to keep IDs is recorded. Staff need an SMS code on every login.
+- **Sign-up and login by mobile number:** SMS code, then a 6-digit PIN. Consent to keep IDs is recorded. Staff need an SMS code on every login. Forgot PIN: staff check the person's ID and give a temporary PIN, which must be changed at the next login.
 - **Workers:** profile (trades, years, daily rate, barangay), paper uploads (shrunk on the phone to under 300 KB), status of verification, job board, apply, available or hidden.
 - **Employers:** household or business, papers, find verified workers (search and filters), message workers, post jobs, review applicants (shortlist, agreed, declined with a polite SMS), jobs close when every slot is filled.
 - **Safety:** scam warning when a message asks a worker for a fee, private reports, worker-only number sharing, safety center, draft privacy policy and terms.
@@ -31,6 +31,16 @@ php artisan serve
 
 SMS are written to `storage/logs/laravel.log` while `SMS_DRIVER=log`. Run the tests with `php artisan test`.
 
+### Running without paid SMS
+
+Set `SMS_CODES=false` (and keep `SMS_DRIVER=log`). Then:
+
+- Sign-up skips the code step. The number is saved as **not confirmed**, and staff see a warning on the queue and the review page: call or text the number before approving.
+- Staff log in with PIN only (still rate limited). Staff accounts are made on the server, never on the website.
+- Other messages (paper returned, applicant declined) are only logged, so people see them in the app instead.
+
+To switch SMS back on: set `SMS_DRIVER=semaphore`, `SEMAPHORE_API_KEY`, `SMS_CODES=true`, then `php artisan config:cache`. Accounts made without SMS stay marked as not confirmed.
+
 Demo logins (PIN 482913): worker 09990000011, employer 09990000021, staff 09990000001 (then read the code from the log).
 
 ## Deploy to Hostinger (obrero.genovist.com)
@@ -41,7 +51,7 @@ Demo logins (PIN 482913): worker 09990000011, employer 09990000021, staff 099900
 4. Point the subdomain's web root at `~/obrero/public` (or replace its `public_html` folder with a link to it).
 5. Create `.env` on the server from `.env.example` with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://obrero.genovist.com`, the MySQL details (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`), and `SMS_DRIVER=semaphore` with your Semaphore key. Run `php artisan key:generate`. Never commit `.env`.
 6. Run `php artisan migrate --force --seed`, then `php artisan config:cache route:cache view:cache`.
-7. Create your own account: `php artisan obrero:staff 09XXXXXXXXX --role=super_admin`.
+7. Create your own account: sign up on the website with your number and PIN, then run `php artisan obrero:promote 09XXXXXXXXX --role=super_admin`. (`obrero:staff` also works but asks for the PIN interactively.)
 8. Add a cron job in hPanel: `* * * * * cd ~/obrero && php artisan schedule:run >> /dev/null 2>&1`.
 
 **Back up `APP_KEY`.** Paper photos are encrypted with it; if it's lost, the photos can't be opened.

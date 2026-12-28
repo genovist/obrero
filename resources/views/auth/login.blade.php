@@ -19,5 +19,5 @@
   <button class="btn primary block" type="submit">Log in</button>
 </form>
 <p style="margin-top:16px">New to Obrero? <a href="{{ route('signup') }}">Register, free</a></p>
-<p class="small muted">Forgot your PIN? Call the Obrero safety team and we'll help you reset it after checking it's you.</p>
+<p class="small muted"><x-bi en="Forgot your PIN? Contact Obrero staff. We'll check your ID, then give you a temporary PIN that you change when you log in." hil="Nalipatan ang PIN? Kontaka ang Obrero staff. Usisaon namon ang imo ID, dayon hatagan ka sang temporaryo nga PIN nga bag-uhon mo pag-log in."/></p>
 @endsection

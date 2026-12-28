@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
-/** Log in with mobile number + PIN. Staff also need an SMS code every time. */
+/** Log in with mobile number + PIN. Staff also need an SMS code every time, when SMS codes are on. */
 class LoginController extends Controller
 {
     public function __construct(private OtpService $otp) {}
@@ -34,7 +34,7 @@ class LoginController extends Controller
             return back()->withErrors(['phone' => 'This account is suspended. Call the Obrero safety team for help.']);
         }
 
-        if ($user->isStaff()) {
+        if ($user->isStaff() && config('services.sms.codes')) {
             $this->otp->send($user->phone, 'staff_login');
             $request->session()->put('staff_login', $user->id);
 
@@ -85,6 +85,10 @@ class LoginController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
+
+        if ($user->pin_must_change) {
+            return redirect()->route('pin.edit');
+        }
 
         return redirect()->intended(route('home'));
     }

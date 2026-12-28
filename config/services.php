@@ -35,12 +35,15 @@ return [
         ],
     ],
 
-
     'sms' => [
         // log (development: SMS go to the log file) | semaphore (production)
         'driver' => env('SMS_DRIVER', 'log'),
         'semaphore_key' => env('SEMAPHORE_API_KEY'),
         'sender_name' => env('SMS_SENDER_NAME'),
+        // Ask for an SMS code at sign-up and at staff login. Off while there is no
+        // paid SMS provider: numbers are then saved as "not confirmed" and staff
+        // check them by phone before approving.
+        'codes' => (bool) env('SMS_CODES', true),
     ],
 
 ];

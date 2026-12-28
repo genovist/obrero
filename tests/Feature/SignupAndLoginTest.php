@@ -39,6 +39,7 @@ class SignupAndLoginTest extends TestCase
         $user = User::where('phone', '09175550142')->first();
         $this->assertSame('worker', $user->role);
         $this->assertNotNull($user->consented_at);
+        $this->assertTrue($user->phoneConfirmed(), 'a number confirmed by SMS code is marked as such');
         $this->assertAuthenticatedAs($user);
     }
 

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\QueueController;
 use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PinController;
 use App\Http\Controllers\Auth\SignupController;
 use App\Http\Controllers\Employer\JobPostController;
 use App\Http\Controllers\Employer\WorkerDirectoryController;
@@ -35,8 +37,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/login/code', [LoginController::class, 'verifyCode'])->middleware('throttle:login')->name('login.verify');
 });
 
+// Pick a new PIN after staff gave a temporary one.
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('/pin', [PinController::class, 'edit'])->name('pin.edit');
+    Route::post('/pin', [PinController::class, 'update'])->name('pin.update');
+});
+
+Route::middleware(['auth', 'pin.fresh'])->group(function () {
     Route::get('/home', [HomeController::class, 'home'])->name('home');
 
     // Profile and papers, for workers and employers.
@@ -89,5 +97,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports', [ReportsController::class, 'index'])->name('reports');
         Route::post('/reports/{report}', [ReportsController::class, 'update'])->name('reports.update');
         Route::post('/users/{user}/status', [ReportsController::class, 'status'])->name('users.status');
+        Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
+        Route::post('/accounts/{user}/pin', [AccountController::class, 'resetPin'])->name('accounts.pin');
     });
 });
