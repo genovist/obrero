@@ -14,7 +14,7 @@
 @endif
 <div class="grid cols-2">
   <a class="card accent" href="{{ route('workers.index') }}" style="text-decoration:none;color:inherit"><h2>Find workers</h2><p>Search verified carpenters, masons, electricians, farm labor and more in Victorias.</p></a>
-  <a class="card" href="{{ route('posts.create') }}" style="text-decoration:none;color:inherit"><h2>Post a job</h2><p>Free. Workers in the trade see it on their home screen.</p></a>
+  <a class="card" href="{{ route('posts.create') }}" style="text-decoration:none;color:inherit"><h2>Post a job</h2><p>Free. Workers who do that kind of work see it on their home screen.</p></a>
 </div>
 <h2 style="margin-top:28px">Your recent jobs</h2>
 <ul class="list card">

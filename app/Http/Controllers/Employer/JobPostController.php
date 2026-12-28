@@ -25,7 +25,7 @@ class JobPostController extends Controller
     public function create(Request $request)
     {
         return view('employer.post-form', [
-            'trades' => Trade::options(),
+            'trades' => Trade::grouped(),
             'barangays' => Barangay::options(),
             'profile' => $request->user()->employerProfile,
             'supply' => WorkerProfile::searchable()->with('trades')->get()
@@ -51,7 +51,7 @@ class JobPostController extends Controller
 
         $post = $user->jobPosts()->create($data + ['status' => 'open']);
 
-        return redirect()->route('posts.show', $post)->with('status', 'Your job is posted. Workers in this trade see it on their home screen.');
+        return redirect()->route('posts.show', $post)->with('status', 'Your job is posted. Workers who do this kind of work see it on their home screen.');
     }
 
     public function show(Request $request, JobPost $jobPost)

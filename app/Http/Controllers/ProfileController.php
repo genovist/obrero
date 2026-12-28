@@ -19,7 +19,7 @@ class ProfileController extends Controller
             'user' => $user,
             'profile' => $user->profile(),
             'barangays' => Barangay::options(),
-            'trades' => Trade::options(),
+            'trades' => Trade::grouped(),
         ]);
     }
 

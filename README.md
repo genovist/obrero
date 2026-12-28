@@ -9,11 +9,11 @@ Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 ## What's in this first version
 
 - **Sign-up and login by mobile number:** SMS code, then a 6-digit PIN. Consent to keep IDs is recorded. Staff need an SMS code on every login. Forgot PIN: staff check the person's ID and give a temporary PIN, which must be changed at the next login.
-- **Workers:** profile (trades, years, daily rate, barangay), paper uploads (shrunk on the phone to under 300 KB), status of verification, job board, apply, available or hidden.
+- **Workers:** profile (kinds of work, years, daily rate, barangay), paper uploads (shrunk on the phone to under 300 KB), status of verification, job board, apply, available or hidden.
 - **Employers:** household or business, papers, find verified workers (search and filters), message workers, post jobs, review applicants (shortlist, agreed, declined with a polite SMS), jobs close when every slot is filled.
 - **Safety:** scam warning when a message asks a worker for a fee, private reports, worker-only number sharing, safety center, draft privacy policy and terms.
 - **Staff:** verification queue, clear or return each paper with a reason (sent by SMS), approve or reject, reports with suspend and ban, and an append-only log of every ID view (super admin).
-- **Data:** Victorias City's 26 barangays and 12 trades, with license rules for electricians, drivers and caregivers.
+- **Data:** Victorias City's 26 barangays and 40 kinds of work in 7 categories, with license rules for electricians, drivers, caregivers and solar installers.
 
 Not yet: barangay desks, City PESO dashboard, job agreements and reviews, boosts and payments (PayMongo).
 

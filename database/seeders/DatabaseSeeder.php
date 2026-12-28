@@ -27,22 +27,70 @@ class DatabaseSeeder extends Seeder
         }
 
         // license_rule: none | warn (unlicensed allowed, with warnings) | block (license required)
+        // Keyed by Trade::CATEGORIES. Slugs are permanent: change a name freely, never a slug.
         $trades = [
-            ['carpenter', 'Carpenter', 'Panday', 'none'],
-            ['mason', 'Mason', 'Mason', 'none'],
-            ['construction-helper', 'Construction helper', 'Kabulig sa construction', 'none'],
-            ['welder', 'Welder', 'Welder', 'none'],
-            ['electrician', 'Electrician', 'Elektrisyan', 'warn'],
-            ['plumber', 'Plumber', 'Tubero', 'none'],
-            ['painter', 'Painter', 'Pintor', 'none'],
-            ['aircon-repair', 'Aircon and appliance repair', 'Tig-ayo sang aircon kag gamit', 'none'],
-            ['farm-labor', 'Farm and sugarcane labor', 'Obra sa uma kag tubo', 'none'],
-            ['driver', 'Driver and hauling', 'Drayber', 'block'],
-            ['caregiver', 'Caregiver', 'Tig-atipan', 'warn'],
-            ['kasambahay', 'Kasambahay', 'Kabulig sa balay', 'none'],
+            'build' => [
+                ['carpenter', 'Carpenter', 'Panday', 'none'],
+                ['mason', 'Mason', 'Mason', 'none'],
+                ['construction-helper', 'Construction helper', 'Kabulig sa construction', 'none'],
+                ['welder', 'Welder', 'Welder', 'none'],
+                ['electrician', 'Electrician', 'Elektrisyan', 'warn'],
+                ['plumber', 'Plumber', 'Tubero', 'none'],
+                ['painter', 'Painter', 'Pintor', 'none'],
+                ['aircon-repair', 'Aircon and appliance repair', 'Tig-ayo sang aircon kag gamit', 'none'],
+                ['mechanic', 'Mechanic', 'Mekaniko', 'none'],
+            ],
+            'labor' => [
+                ['farm-labor', 'Farm and sugarcane labor', 'Obra sa uma kag tubo', 'none'],
+                ['driver', 'Driver and hauling', 'Drayber', 'block'],
+                ['factory-warehouse', 'Factory and warehouse work', 'Obra sa pabrika kag bodega', 'none'],
+                ['sanitation', 'Garbage, drainage and septic cleaning', 'Tiglimpyo sang basura, kanal kag poso negro', 'none'],
+            ],
+            'service' => [
+                ['caregiver', 'Caregiver', 'Tig-atipan', 'warn'],
+                ['kasambahay', 'Kasambahay', 'Kabulig sa balay', 'none'],
+                ['laundry', 'Laundry', 'Tiglaba', 'none'],
+                ['cook', 'Cook', 'Tigluto', 'none'],
+                ['food-service', 'Waiter and food service', 'Tigserbi sang pagkaon', 'none'],
+                ['store-cashier', 'Store staff and cashier', 'Tigbantay sang tindahan kag kahera', 'none'],
+                ['hotel-resort', 'Hotel and resort staff', 'Kabulig sa hotel kag resort', 'none'],
+                ['hairdresser', 'Hairdresser and barber', 'Tiggunting sang buhok', 'none'],
+                ['dressmaker', 'Dressmaker and tailor', 'Tigtahi', 'none'],
+                ['tutor', 'Tutor', 'Tigtudlo', 'none'],
+            ],
+            'office' => [
+                ['office-clerk', 'Office clerk and admin assistant', 'Kabulig sa opisina', 'none'],
+                ['receptionist', 'Receptionist', 'Tigbaton sang bisita', 'none'],
+                ['bookkeeper', 'Bookkeeper', 'Tiglista sang kwenta', 'none'],
+                ['hr-payroll', 'HR and payroll assistant', 'Kabulig sa HR kag sweldo', 'none'],
+                ['office-manager', 'Supervisor and office manager', 'Tigdumala', 'none'],
+            ],
+            'tech' => [
+                ['computer-phone-repair', 'Computer and phone repair', 'Tig-ayo sang kompyuter kag selpon', 'none'],
+                ['cctv-internet', 'CCTV and internet installer', 'Tigtakod sang CCTV kag internet', 'none'],
+                ['it-support', 'IT support', 'Kabulig sa IT', 'none'],
+                ['web-developer', 'Website and app developer', 'Tighimo sang website kag app', 'none'],
+            ],
+            'green' => [
+                ['solar-installer', 'Solar panel installer', 'Tigtakod sang solar panel', 'warn'],
+                ['gardener', 'Gardener and landscaper', 'Hardinero', 'none'],
+                ['organic-farming', 'Organic farming', 'Organiko nga pagpanguma', 'none'],
+                ['recycling', 'Recycling and waste sorting', 'Tigpili sang basura para i-recycle', 'none'],
+            ],
+            'creative' => [
+                ['online-freelancer', 'Online freelancer and virtual assistant', 'Freelancer sa internet', 'none'],
+                ['photo-video', 'Photographer and videographer', 'Litratista kag tigkuha sang video', 'none'],
+                ['graphic-artist', 'Graphic artist and sign maker', 'Tigdrowing kag tighimo sang karatula', 'none'],
+                ['musician-host', 'Musician, singer and event host', 'Musikero, manugkanta kag host', 'none'],
+            ],
         ];
-        foreach ($trades as $i => [$slug, $name, $hil, $rule]) {
-            Trade::updateOrCreate(['slug' => $slug], ['name' => $name, 'name_hil' => $hil, 'license_rule' => $rule, 'sort' => $i]);
+        $sort = 0;
+        foreach ($trades as $category => $group) {
+            foreach ($group as [$slug, $name, $hil, $rule]) {
+                Trade::updateOrCreate(['slug' => $slug], [
+                    'name' => $name, 'name_hil' => $hil, 'category' => $category, 'license_rule' => $rule, 'sort' => $sort++,
+                ]);
+            }
         }
     }
 }

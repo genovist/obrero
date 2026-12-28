@@ -7,7 +7,7 @@
 <p>Obrero keeps your government ID and barangay clearance, so we treat them with care. This page explains, in plain words, what we keep and who sees it.</p>
 
 <h2>1. What we collect</h2>
-<p>Your name, birthday, mobile number, barangay, trade, years of experience and daily rate. Photos of your bio data, barangay clearance and one valid ID. For employers, the same papers plus a business permit if you have one. Messages, job posts, applications and reports you make on Obrero.</p>
+<p>Your name, birthday, mobile number, barangay, kind of work, years of experience and daily rate. Photos of your bio data, barangay clearance and one valid ID. For employers, the same papers plus a business permit if you have one. Messages, job posts, applications and reports you make on Obrero.</p>
 <p class="hil" lang="hil">Ginakuha namon ang imo ngalan, numero, barangay, obra, kag litrato sang imo ID kag clearance.</p>
 
 <h2>2. Why we need it</h2>
@@ -16,7 +16,7 @@
 
 <h2>3. Who can see it</h2>
 <ul>
-  <li><strong>Employers:</strong> a worker's first name, last initial, trade, barangay, rate, badges and work photos. A worker's number only after the worker shares it.</li>
+  <li><strong>Employers:</strong> a worker's first name, last initial, kind of work, barangay, rate, badges and work photos. A worker's number only after the worker shares it.</li>
   <li><strong>Workers:</strong> an employer's first name and last initial (or business name) and barangay.</li>
   <li><strong>Obrero verifiers and safety staff:</strong> your papers, to check them. Every time they open one, it is logged.</li>
 </ul>

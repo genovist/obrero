@@ -1,0 +1,68 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Barangay;
+use App\Models\JobPost;
+use App\Models\Trade;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Tests\TestCase;
+
+class TradeCategoryTest extends TestCase
+{
+    public function test_every_trade_is_in_a_known_category_and_seeding_again_adds_nothing(): void
+    {
+        $count = Trade::count();
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame($count, Trade::count());
+        $this->assertSame($count, Trade::grouped()->flatten()->count());
+        $this->assertSame(array_keys(Trade::CATEGORIES), Trade::grouped()->keys()->all());
+    }
+
+    public function test_landing_and_profile_show_the_categories(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Office work')->assertSee('Obra sa opisina')->assertSee('Bookkeeper');
+        $this->actingAs(User::factory()->create())->get('/me')->assertOk()
+            ->assertSee('Green jobs')->assertSee('Solar panel installer')->assertSee('Tigtakod sang solar panel');
+    }
+
+    public function test_job_board_filters_by_category_and_by_trade(): void
+    {
+        $this->openJob('bookkeeper', 'Books for a small store');
+        $this->openJob('receptionist', 'Front desk');
+        $this->openJob('carpenter', 'Roof framing');
+
+        $this->actingAs($this->worker());
+        $this->get('/jobs?trade=office')->assertOk()
+            ->assertSee('Books for a small store')->assertSee('Front desk')->assertDontSee('Roof framing');
+        $this->get('/jobs?trade='.$this->trade('bookkeeper')->id)
+            ->assertSee('Books for a small store')->assertDontSee('Front desk');
+        $this->get('/jobs?trade=nonsense')->assertOk()->assertSee('No jobs match');
+    }
+
+    public function test_directory_filters_by_category(): void
+    {
+        $this->worker('verified', ['first_name' => 'Karpintero']);
+        $clerk = $this->worker('verified', ['first_name' => 'Klerk']);
+        $clerk->workerProfile->trades()->sync([$this->trade('office-clerk')->id]);
+
+        $this->actingAs($this->employer())->get('/hire/workers?trade=office')->assertOk()
+            ->assertSee('Klerk E.')->assertDontSee('Karpintero E.');
+        $this->get('/hire/jobs/new')->assertOk()->assertSee('(1 verified)');
+    }
+
+    private function trade(string $slug): Trade
+    {
+        return Trade::where('slug', $slug)->firstOrFail();
+    }
+
+    private function openJob(string $slug, string $title): JobPost
+    {
+        return $this->employer()->jobPosts()->create([
+            'title' => $title, 'trade_id' => $this->trade($slug)->id, 'workers_needed' => 1, 'daily_rate' => 600,
+            'barangay_id' => Barangay::first()->id, 'details' => 'Details.', 'status' => 'open',
+        ]);
+    }
+}

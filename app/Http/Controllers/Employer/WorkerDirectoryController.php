@@ -20,7 +20,7 @@ class WorkerDirectoryController extends Controller
         $q = trim((string) $request->query('q'));
 
         $workers = WorkerProfile::searchable()->with(['trades', 'barangay'])
-            ->when($request->query('trade'), fn ($w, $t) => $w->whereHas('trades', fn ($x) => $x->where('trades.id', $t)))
+            ->when($request->query('trade'), fn ($w, $t) => $w->whereHas('trades', fn ($x) => $x->matching($t)))
             ->when($request->query('barangay'), fn ($w, $b) => $w->where('barangay_id', $b))
             ->when($request->query('max_rate'), fn ($w, $r) => $w->where('daily_rate', '<=', (int) $r))
             ->when($request->boolean('available'), fn ($w) => $w->where('available', true))
@@ -33,7 +33,7 @@ class WorkerDirectoryController extends Controller
 
         return view('employer.workers', [
             'workers' => $workers,
-            'trades' => Trade::options(),
+            'trades' => Trade::grouped(),
             'barangays' => Barangay::options(),
             'canContact' => $request->user()->isVerified(),
         ]);
