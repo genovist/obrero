@@ -31,6 +31,13 @@
   </div>
 </section>
 
+<section id="jobs" style="margin-top:40px">
+  <h2>Jobs on Obrero <span class="hil" lang="hil">Mga obra sa Obrero</span></h2>
+  <p><x-bi en="From blue-collar to white-collar, find the group that fits your work." hil="Pangitaa ang grupo nga nagakaigo sa imo obra."/></p>
+  @include('partials.job-groups')
+  <p style="margin-top:16px"><a href="{{ route('about') }}#faq">Common questions about jobs on Obrero</a></p>
+</section>
+
 <section style="margin-top:40px">
   <h2>How it works <span class="hil" lang="hil">Paano ini nagaobra</span></h2>
   <div class="grid cols-3 steps">
@@ -38,17 +45,5 @@
     <div class="card"><h3>We verify by hand</h3><p>A person on our team checks every paper, usually within two working days.</p></div>
     <div class="card"><h3>Get found, or apply</h3><p>Employers contact you through Obrero, and you can apply to posted jobs yourself.</p></div>
   </div>
-</section>
-
-<section style="margin-top:40px">
-  <h2>Jobs on Obrero <span class="hil" lang="hil">Mga obra sa Obrero</span></h2>
-  <div class="grid cols-2">
-    @foreach($trades as $key => $group)
-      @php([$en, $hil] = \App\Models\Trade::CATEGORIES[$key])
-      <div class="card soft"><h3><x-bi :en="$en" :hil="$hil"/></h3>
-        <p class="small" style="margin:0">{{ $group->pluck('name')->join(' · ') }}</p></div>
-    @endforeach
-  </div>
-  <p style="margin-top:16px"><a href="{{ route('about') }}#jobs">What each group covers, and common questions</a></p>
 </section>
 @endsection
