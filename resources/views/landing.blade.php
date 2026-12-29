@@ -3,7 +3,7 @@
 @section('content')
 <section class="hero grid cols-2" style="align-items:center">
   <div>
-    <p class="badge clay">Victorias City, Negros Occidental</p>
+    <p class="badge blue">Victorias City, Negros Occidental</p>
     <h1>Skills first. Diploma optional.</h1>
     <p class="hil" lang="hil" style="font-size:1.1rem">Ang pangabuhi indi nagasukot sang diploma.</p>
     <p>Obrero is a verified directory of trabahadores in Victorias City. Bring your bio data, barangay clearance and a valid ID. We check them by hand, and employers can find you.</p>

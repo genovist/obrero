@@ -6,7 +6,7 @@ User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
 ## Stack
 - Laravel 13, PHP 8.3+, MySQL in production (SQLite locally and in tests).
-- Blade views, one hand-written stylesheet (`public/css/obrero.css`) and `public/js/obrero.js`. No Node build step, so it deploys to Hostinger shared hosting as-is.
+- Blade views, one hand-written stylesheet (`public/css/obrero.css`; brand colors are white, sapphire blue `#0e2a7c` for actions and emerald `#2d694a` for verified and good; bump `?v=` in the layout when it changes) and `public/js/obrero.js`. No Node build step, so it deploys to Hostinger shared hosting as-is.
 - Hosted at https://obrero.genovist.com (Hostinger subdomain). The main genovist.com site must never be touched.
 
 ## Rules
