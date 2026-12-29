@@ -44,7 +44,6 @@ class DatabaseSeeder extends Seeder
                 ['farm-labor', 'Farm and sugarcane labor', 'Obra sa uma kag tubo', 'none'],
                 ['driver', 'Driver and hauling', 'Drayber', 'block'],
                 ['factory-warehouse', 'Factory and warehouse work', 'Obra sa pabrika kag bodega', 'none'],
-                ['sanitation', 'Garbage, drainage and septic cleaning', 'Tiglimpyo sang basura, kanal kag poso negro', 'none'],
             ],
             'service' => [
                 ['caregiver', 'Caregiver', 'Tig-atipan', 'warn'],
@@ -57,6 +56,9 @@ class DatabaseSeeder extends Seeder
                 ['hairdresser', 'Hairdresser and barber', 'Tiggunting sang buhok', 'none'],
                 ['dressmaker', 'Dressmaker and tailor', 'Tigtahi', 'none'],
                 ['tutor', 'Tutor', 'Tigtudlo', 'none'],
+            ],
+            'heavy' => [
+                ['sanitation', 'Garbage, drainage and septic cleaning', 'Tiglimpyo sang basura, kanal kag poso negro', 'none'],
             ],
             'office' => [
                 ['office-clerk', 'Office clerk and admin assistant', 'Kabulig sa opisina', 'none'],

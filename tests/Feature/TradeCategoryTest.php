@@ -67,7 +67,8 @@ class TradeCategoryTest extends TestCase
     public function test_only_blue_and_pink_collar_are_open_and_the_rest_say_coming_soon(): void
     {
         $this->assertSame(['build', 'labor', 'service'], Trade::openGroups()->keys()->all());
-        $this->assertSame(4, substr_count($this->get('/')->getContent(), 'badge soon'));
+        $this->assertSame('heavy', $this->trade('sanitation')->category);
+        $this->assertSame(5, substr_count($this->get('/')->getContent(), 'badge soon'));
     }
 
     public function test_employers_cannot_post_coming_soon_work(): void

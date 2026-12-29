@@ -12,8 +12,9 @@ class Trade extends Model
     /** In display order: key => [English, Hiligaynon, "collar" colors it covers]. Only partials/job-groups shows the colors. */
     public const CATEGORIES = [
         'build' => ['Construction and repair', 'Konstruksyon kag pagkay-o', ['Blue']],
-        'labor' => ['Farm, driving and heavy work', 'Uma, pagmaneho kag mabug-at nga obra', ['Blue', 'Black']],
+        'labor' => ['Farm, driving and factory work', 'Uma, pagmaneho kag pabrika', ['Blue']],
         'service' => ['Home, care and service', 'Balay, pag-atipan kag serbisyo', ['Pink']],
+        'heavy' => ['Heavy sanitation work', 'Mabug-at nga paglimpyo', ['Black']],
         'office' => ['Office work', 'Obra sa opisina', ['White']],
         'tech' => ['Computer and technical', 'Kompyuter kag teknikal', ['New', 'Gray', 'Purple']],
         'green' => ['Green jobs', 'Obra para sa kapalibutan', ['Green']],

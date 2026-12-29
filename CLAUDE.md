@@ -1,6 +1,6 @@
 # Obrero
 
-Verified directory of workers (trabahadores): blue-collar and pink-collar jobs first; office, tech, green and freelance work are coming soon, in Victorias City, Negros Occidental.
+Verified directory of workers (trabahadores): blue-collar and pink-collar jobs first; heavy sanitation (black-collar), office, tech, green and freelance work are coming soon, in Victorias City, Negros Occidental.
 Workers, employers and Obrero staff; barangay desks and the City PESO come later.
 User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
