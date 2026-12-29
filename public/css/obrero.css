@@ -1,5 +1,6 @@
-/* Obrero: a public noticeboard, not a startup. White paper, sapphire blue, emerald green, hard 2px borders.
+/* Obrero: a public noticeboard, not a startup. White paper, sapphire blue, jade green, hard 2px borders.
    Blue is for actions (buttons, links, focus, what's selected); green is for trust (verified, done) and small brand accents.
+   Jade is too pale for text on white, so use it as a fill with ink text on top.
    Legible at arm's length on a cheap phone or a barangay hall monitor. */
 :root {
   --paper: #ffffff;
@@ -11,8 +12,8 @@
   --blue: #0e2a7c;
   --blue-dark: #081a52;
   --blue-tint: #e8edf9;
-  --good: #2d694a;
-  --good-tint: #e0f1e8;
+  --good: #92b171;
+  --good-tint: #edf4e6;
   --warn: #8a5a00;
   --warn-tint: #fbeccb;
   --bad: #a3271e;
@@ -66,7 +67,7 @@ footer.bottom a { margin-right: 14px; }
 .notice.warn { background: var(--warn-tint); border-color: var(--warn); }
 .notice.bad { background: var(--bad-tint); border-color: var(--bad); }
 .badge { display: inline-block; padding: 2px 8px; border: 2px solid currentColor; border-radius: 999px; font: 600 .8rem var(--sans); white-space: nowrap; }
-.badge.good { color: var(--good); }
+.badge.good { color: var(--ink); background: var(--good); border-color: var(--good); }
 .badge.warn { color: var(--warn); }
 .badge.bad { color: var(--bad); }
 .badge.soon { color: var(--muted); background: var(--blue-tint); }
@@ -115,7 +116,7 @@ div.group.soon .hil { font-weight: 400; }
   border: 2px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); text-decoration: none; cursor: pointer; text-align: center; }
 .btn.primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
 .btn.primary:hover { background: var(--blue-dark); }
-.btn.good { background: var(--good); border-color: var(--good); color: #fff; }
+.btn.good { background: var(--good); border-color: var(--good); color: var(--ink); }
 .btn.danger { color: var(--bad); border-color: var(--bad); }
 .btn.block { display: flex; width: 100%; }
 .btn.small { min-height: 38px; padding: 6px 12px; font-size: .9rem; }
@@ -149,6 +150,6 @@ table.table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .hero { padding: 28px 0 12px; }
 .hero h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); }
 .steps { counter-reset: step; }
-.steps .card::before { counter-increment: step; content: "0" counter(step); font-family: var(--serif); font-size: 2rem; color: var(--good); display: block; }
+.steps .card::before { counter-increment: step; content: "0" counter(step); font-family: var(--serif); font-size: 1.6rem; line-height: 1; color: var(--ink); background: var(--good); border-radius: var(--radius); display: block; width: fit-content; padding: 6px 10px; margin-bottom: 10px; }
 
 @media (prefers-reduced-motion: no-preference) { .btn { transition: background .15s; } }
