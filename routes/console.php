@@ -1,19 +1,27 @@
 <?php
 
 use App\Models\User;
+use App\Services\Passwords;
 use App\Services\Phone;
 use Illuminate\Support\Facades\Artisan;
 
 /*
  * Create or update an Obrero staff account.
- *   php artisan obrero:staff 09171234567 --role=super_admin
+ *   php artisan obrero:staff maria.admin --phone=09171234567 --role=super_admin
  * Roles: super_admin (everything), verifier (papers), safety (reports and bans).
+ * Asks for the password, so run it in a terminal. With SMS codes on, staff with a number also need a code at login.
  */
-Artisan::command('obrero:staff {phone} {--role=verifier}', function (string $phone) {
-    $normalized = Phone::normalize($phone);
+Artisan::command('obrero:staff {username} {--phone=} {--role=verifier}', function (string $username) {
+    $username = Passwords::normalizeUsername($username);
     $role = $this->option('role');
+    $phone = $this->option('phone') ? Phone::normalize($this->option('phone')) : null;
 
-    if (! $normalized) {
+    if (! preg_match('/^[a-z0-9._]{3,20}$/', $username) || ctype_digit($username)) {
+        $this->error('Usernames are 3 to 20 small letters, numbers, dots or underscores, with at least one letter.');
+
+        return 1;
+    }
+    if ($this->option('phone') && ! $phone) {
         $this->error('Type an 11-digit mobile number, like 09171234567.');
 
         return 1;
@@ -24,27 +32,26 @@ Artisan::command('obrero:staff {phone} {--role=verifier}', function (string $pho
         return 1;
     }
 
-    $pin = $this->secret('6-digit PIN for this staff account');
-    if (! preg_match('/^\d{6}$/', (string) $pin)) {
-        $this->error('The PIN must be exactly 6 numbers.');
+    $password = (string) $this->secret('Password for this staff account (at least 12 characters)');
+    if (mb_strlen($password) < 12 || Passwords::isWeak($password, $username)) {
+        $this->error('Use a password of at least 12 characters that is hard to guess.');
 
         return 1;
     }
 
-    User::updateOrCreate(['phone' => $normalized], [
-        'pin' => $pin, 'role' => User::STAFF, 'staff_role' => $role, 'status' => 'active', 'consented_at' => now(),
-    ]);
+    User::updateOrCreate(['username' => $username], array_filter([
+        'phone' => $phone, 'password' => $password, 'role' => User::STAFF, 'staff_role' => $role, 'status' => 'active', 'consented_at' => now(),
+    ]));
 
-    $this->info("Staff account ready: {$normalized} ({$role}). Every login also needs an SMS code when SMS_CODES is on.");
+    $this->info("Staff account ready: {$username} ({$role}).");
 })->purpose('Create or update an Obrero staff account');
 
 /*
  * Turn an account that signed up on the website into a staff account.
- * The person keeps the PIN they chose at sign-up, so no PIN is typed on the server.
- *   php artisan obrero:promote 09171234567 --role=super_admin
+ * The person keeps the password they chose at sign-up, so no password is typed on the server.
+ *   php artisan obrero:promote juan.delacruz --role=super_admin   (username or mobile number)
  */
-Artisan::command('obrero:promote {phone} {--role=verifier} {--force : Also promote an account that already has a worker or employer profile}', function (string $phone) {
-    $normalized = Phone::normalize($phone);
+Artisan::command('obrero:promote {login} {--role=verifier} {--force : Also promote an account that already has a worker or employer profile}', function (string $login) {
     $role = $this->option('role');
 
     if (! in_array($role, ['super_admin', 'verifier', 'safety'], true)) {
@@ -53,9 +60,9 @@ Artisan::command('obrero:promote {phone} {--role=verifier} {--force : Also promo
         return 1;
     }
 
-    $user = $normalized ? User::where('phone', $normalized)->first() : null;
+    $user = User::findByLogin($login);
     if (! $user) {
-        $this->error('No account uses that number. Sign up on the website first, then run this again.');
+        $this->error('No account has that username or number. Sign up on the website first, then run this again.');
 
         return 1;
     }
@@ -72,5 +79,5 @@ Artisan::command('obrero:promote {phone} {--role=verifier} {--force : Also promo
 
     $user->forceFill(['role' => User::STAFF, 'staff_role' => $role])->save();
 
-    $this->info("{$normalized} is now staff ({$role}). Log out and log in again to see the staff pages.");
+    $this->info(($user->username ?? $user->phone)." is now staff ({$role}). Log out and log in again to see the staff pages.");
 })->purpose('Make an existing account Obrero staff');

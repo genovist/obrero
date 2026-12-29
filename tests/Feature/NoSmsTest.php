@@ -4,10 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\SmsLog;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-/** Sign-up and login while SMS codes are switched off (SMS_CODES=false). */
+/** Sign-up and login while SMS codes are switched off (SMS_CODES=false), plus staff account tools. */
 class NoSmsTest extends TestCase
 {
     protected function setUp(): void
@@ -16,94 +17,120 @@ class NoSmsTest extends TestCase
         config(['services.sms.codes' => false]);
     }
 
-    public function test_sign_up_skips_the_code_and_marks_the_number_unconfirmed(): void
+    public function test_a_number_is_kept_but_marked_unconfirmed(): void
     {
-        $this->get('/signup')->assertSee('Continue')->assertDontSee('Send me a code');
+        $this->post('/signup', ['role' => 'worker', 'username' => 'juan', 'phone' => '0917 555 0142'])->assertRedirect(route('signup.password'));
+        $this->post('/signup/password', ['password' => 'mangga ulan bisikleta', 'password_confirmation' => 'mangga ulan bisikleta', 'adult' => 1, 'terms' => 1, 'consent' => 1])
+            ->assertRedirect(route('recovery.show'));
 
-        $this->post('/signup', ['role' => 'worker', 'phone' => '0917 555 0142'])->assertRedirect(route('signup.pin'));
-        $this->post('/signup/pin', ['pin' => '583920', 'pin_confirmation' => '583920', 'adult' => 1, 'terms' => 1, 'consent' => 1])
-            ->assertRedirect(route('profile.edit'));
-
-        $user = User::where('phone', '09175550142')->firstOrFail();
-        $this->assertNull($user->phone_verified_at);
+        $user = User::where('username', 'juan')->firstOrFail();
+        $this->assertSame('09175550142', $user->phone);
         $this->assertFalse($user->phoneConfirmed());
         $this->assertSame(0, SmsLog::count());
     }
 
     public function test_resend_is_closed_when_codes_are_off(): void
     {
-        $this->post('/signup', ['role' => 'worker', 'phone' => '09175550142']);
+        $this->post('/signup', ['role' => 'worker', 'username' => 'juan', 'phone' => '09175550142']);
         $this->post('/signup/resend')->assertNotFound();
     }
 
-    public function test_staff_log_in_with_pin_only(): void
+    public function test_staff_log_in_with_password_only(): void
     {
         $staff = User::factory()->staff()->create();
 
-        $this->post('/login', ['phone' => $staff->phone, 'pin' => '482913'])->assertRedirect(route('home'));
+        $this->post('/login', ['login' => $staff->username, 'password' => UserFactory::PASSWORD])->assertRedirect(route('home'));
         $this->assertAuthenticatedAs($staff);
         $this->assertSame(0, SmsLog::count());
     }
 
-    public function test_staff_see_the_unconfirmed_number_warning(): void
+    public function test_staff_see_how_to_check_the_person(): void
     {
-        $worker = $this->worker('pending');
         $staff = User::factory()->staff()->create();
 
-        $this->actingAs($staff)->get(route('admin.review', $worker))->assertSee('Number not confirmed by SMS');
+        $unconfirmed = $this->worker('pending');
+        $this->actingAs($staff)->get(route('admin.review', $unconfirmed))->assertSee('Number not confirmed by SMS');
         $this->actingAs($staff)->get(route('admin.queue'))->assertSee('number not confirmed');
+
+        $relative = $this->worker('pending');
+        $relative->forceFill(['phone' => null, 'contact_name' => 'Maria (sister)', 'contact_phone' => '09181234567'])->save();
+        $this->actingAs($staff)->get(route('admin.review', $relative))->assertSee('Call the contact, Maria (sister), on 0918 123 4567', false);
+
+        $nobody = $this->worker('pending');
+        $nobody->forceFill(['phone' => null])->save();
+        $this->actingAs($staff)->get(route('admin.review', $nobody))->assertSee('face to face');
     }
 
-    public function test_staff_give_a_temporary_pin_and_the_person_must_change_it(): void
+    public function test_worker_without_phone_adds_a_relative_number(): void
+    {
+        $worker = $this->worker();
+        $worker->forceFill(['phone' => null])->save();
+        $profile = $worker->workerProfile;
+
+        $this->actingAs($worker)->post(route('profile.update'), [
+            'first_name' => $profile->first_name, 'last_name' => $profile->last_name, 'birthday' => '1985-03-14',
+            'barangay_id' => $profile->barangay_id, 'trades' => $profile->trades->pluck('id')->all(),
+            'years_experience' => 18, 'daily_rate' => 650,
+            'contact_name' => 'Maria (sister)', 'contact_phone' => '0918 123 4567',
+        ])->assertSessionHasNoErrors();
+
+        $worker->refresh();
+        $this->assertNull($worker->phone);
+        $this->assertSame('09181234567', $worker->contact_phone);
+        $this->assertSame('09181234567', $worker->reachNumber());
+    }
+
+    public function test_staff_give_a_temporary_password_and_the_person_must_change_it(): void
     {
         $worker = $this->worker();
         $staff = User::factory()->staff()->create();
 
-        $this->actingAs($staff)->get(route('admin.accounts', ['phone' => $worker->phone]))->assertSee('Give a temporary PIN');
-        $this->actingAs($staff)->post(route('admin.accounts.pin', $worker))->assertSessionHasErrors('checked');
+        $this->actingAs($staff)->get(route('admin.accounts', ['q' => $worker->username]))->assertSee('Give a temporary password');
+        $this->actingAs($staff)->post(route('admin.accounts.password', $worker))->assertSessionHasErrors('checked');
 
-        $response = $this->actingAs($staff)->post(route('admin.accounts.pin', $worker), ['checked' => 1]);
-        $temporary = session('temporary_pin');
-        $response->assertRedirect(route('admin.accounts', ['phone' => $worker->phone]));
-        $this->assertMatchesRegularExpression('/^\d{6}$/', $temporary);
-        $this->assertTrue($worker->fresh()->pin_must_change);
+        $this->actingAs($staff)->post(route('admin.accounts.password', $worker), ['checked' => 1])
+            ->assertRedirect(route('admin.accounts', ['q' => $worker->username]));
+        $temporary = session('temporary_password');
+        $this->assertMatchesRegularExpression('/^obrero-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $temporary);
+        $this->assertTrue($worker->fresh()->password_must_change);
 
         $this->post('/logout');
-        $this->post('/login', ['phone' => $worker->phone, 'pin' => $temporary])->assertRedirect(route('pin.edit'));
-        $this->get(route('home'))->assertRedirect(route('pin.edit'));
+        $this->post('/login', ['login' => $worker->username, 'password' => $temporary])->assertRedirect(route('password.edit'));
+        $this->get(route('home'))->assertRedirect(route('password.edit'));
 
-        $this->post(route('pin.update'), ['current_pin' => $temporary, 'pin' => '111111', 'pin_confirmation' => '111111'])
-            ->assertSessionHasErrors('pin');
-        $this->post(route('pin.update'), ['current_pin' => $temporary, 'pin' => '709214', 'pin_confirmation' => '709214'])
-            ->assertRedirect(route('home'));
+        $this->post(route('password.update'), ['current_password' => $temporary, 'password' => '12345678', 'password_confirmation' => '12345678'])
+            ->assertSessionHasErrors('password');
+        $this->post(route('password.update'), ['current_password' => $temporary, 'password' => 'bag-o nga password', 'password_confirmation' => 'bag-o nga password'])
+            ->assertRedirect(route('recovery.show'));
 
         $worker->refresh();
-        $this->assertFalse($worker->pin_must_change);
-        $this->assertTrue(Hash::check('709214', $worker->pin));
+        $this->assertFalse($worker->password_must_change);
+        $this->assertTrue(Hash::check('bag-o nga password', $worker->password));
+        $this->assertNotNull($worker->recovery_code, 'a new recovery code is given after a staff reset');
         $this->get(route('home'))->assertOk();
     }
 
-    public function test_verifiers_cannot_reset_pins_and_staff_pins_cannot_be_reset(): void
+    public function test_verifiers_cannot_reset_passwords_and_staff_passwords_cannot_be_reset(): void
     {
         $worker = $this->worker();
         $verifier = User::factory()->staff('verifier')->create();
         $admin = User::factory()->staff()->create();
 
-        $this->actingAs($verifier)->post(route('admin.accounts.pin', $worker), ['checked' => 1])->assertForbidden();
-        $this->actingAs($admin)->post(route('admin.accounts.pin', $verifier), ['checked' => 1])->assertForbidden();
+        $this->actingAs($verifier)->post(route('admin.accounts.password', $worker), ['checked' => 1])->assertForbidden();
+        $this->actingAs($admin)->post(route('admin.accounts.password', $verifier), ['checked' => 1])->assertForbidden();
     }
 
     public function test_promote_command_makes_a_signed_up_account_staff(): void
     {
-        $user = User::factory()->create(['phone' => '09175550142']);
+        $user = User::factory()->create(['username' => 'eloise']);
 
-        $this->artisan('obrero:promote', ['phone' => '0917 555 0142', '--role' => 'super_admin'])->assertSuccessful();
+        $this->artisan('obrero:promote', ['login' => 'Eloise', '--role' => 'super_admin'])->assertSuccessful();
         $user->refresh();
         $this->assertTrue($user->isStaff());
         $this->assertSame('super_admin', $user->staff_role);
-        $this->assertTrue(Hash::check('482913', $user->pin), 'the PIN chosen at sign-up is kept');
+        $this->assertTrue(Hash::check(UserFactory::PASSWORD, $user->password), 'the password chosen at sign-up is kept');
 
-        $this->artisan('obrero:promote', ['phone' => '09999999999'])->assertFailed();
-        $this->artisan('obrero:promote', ['phone' => $this->worker()->phone])->assertFailed();
+        $this->artisan('obrero:promote', ['login' => 'nobody.here'])->assertFailed();
+        $this->artisan('obrero:promote', ['login' => $this->worker()->username])->assertFailed();
     }
 }

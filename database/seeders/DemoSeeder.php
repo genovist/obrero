@@ -6,13 +6,14 @@ use App\Models\Barangay;
 use App\Models\JobPost;
 use App\Models\Trade;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
  * Sample people and jobs for demos and local testing. Never run in production.
  *   php artisan db:seed --class=DemoSeeder
- * Every demo account uses PIN 482913. Staff: 09990000001 (super admin).
+ * Every demo account uses the password "kape mangga 482913". Staff: username demo.staff (super admin).
  */
 class DemoSeeder extends Seeder
 {
@@ -26,7 +27,7 @@ class DemoSeeder extends Seeder
         $b = fn (string $alias) => Barangay::where('alias', $alias)->orWhere('name', $alias)->first()->id;
         $t = fn (string $slug) => Trade::where('slug', $slug)->first()->id;
 
-        User::updateOrCreate(['phone' => '09990000001'], ['pin' => '482913', 'role' => 'staff', 'staff_role' => 'super_admin', 'consented_at' => now()]);
+        User::updateOrCreate(['username' => 'demo.staff'], ['phone' => '09990000001', 'password' => UserFactory::PASSWORD, 'role' => 'staff', 'staff_role' => 'super_admin', 'consented_at' => now()]);
 
         $workers = [
             ['09990000011', 'Teodoro', 'Espinosa', 'Gawahon', ['carpenter', 'farm-labor'], 18, 650, 'verified', 'Roof framing, cabinets, 2-storey houses. May sariling gamit.'],
@@ -36,7 +37,7 @@ class DemoSeeder extends Seeder
             ['09990000015', 'Arnel', 'Sy', 'Gawahon', ['farm-labor'], 12, 520, 'pending', null],
         ];
         foreach ($workers as [$phone, $first, $last, $brgy, $trades, $years, $rate, $status, $about]) {
-            $u = User::updateOrCreate(['phone' => $phone], ['pin' => '482913', 'role' => 'worker', 'consented_at' => now()]);
+            $u = User::updateOrCreate(['username' => mb_strtolower($first)], ['phone' => $phone, 'password' => UserFactory::PASSWORD, 'role' => 'worker', 'consented_at' => now()]);
             $p = $u->workerProfile()->updateOrCreate([], [
                 'first_name' => $first, 'last_name' => $last, 'birthday' => '1985-01-15', 'barangay_id' => $b($brgy),
                 'years_experience' => $years, 'daily_rate' => $rate, 'about' => $about,
@@ -45,7 +46,7 @@ class DemoSeeder extends Seeder
             $p->trades()->sync(array_map($t, $trades));
         }
 
-        $employer = User::updateOrCreate(['phone' => '09990000021'], ['pin' => '482913', 'role' => 'employer', 'consented_at' => now()]);
+        $employer = User::updateOrCreate(['username' => 'edwin.lacson'], ['phone' => '09990000021', 'password' => UserFactory::PASSWORD, 'role' => 'employer', 'consented_at' => now()]);
         $employer->employerProfile()->updateOrCreate([], ['kind' => 'business', 'first_name' => 'Edwin', 'last_name' => 'Lacson',
             'business_name' => 'Hda. Esperanza', 'barangay_id' => $b('Gawahon')])->forceFill(['status' => 'verified', 'verified_at' => now()])->save();
 

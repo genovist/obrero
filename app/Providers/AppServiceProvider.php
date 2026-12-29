@@ -24,13 +24,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // SMS costs money: at most 3 codes per number per 10 minutes, 10 per IP per hour.
-        RateLimiter::for('otp', fn (Request $request) => [
-            Limit::perMinutes(10, 3)->by('otp:'.preg_replace('/\D/', '', (string) $request->input('phone', $request->session()->get('signup.phone')))),
-            Limit::perHour(10)->by('otp-ip:'.$request->ip()),
-        ]);
+        // Sign-ups without a number only count against the IP, loosely, since a barangay desk shares one.
+        RateLimiter::for('otp', function (Request $request) {
+            $phone = preg_replace('/\D/', '', (string) $request->input('phone', $request->session()->get('signup.phone')));
 
+            return $phone !== ''
+                ? [Limit::perMinutes(10, 3)->by('otp:'.$phone), Limit::perHour(10)->by('otp-ip:'.$request->ip())]
+                : [Limit::perHour(60)->by('signup-ip:'.$request->ip())];
+        });
+
+        // Wrong passwords: 5 tries per account per 15 minutes, 20 per IP per minute.
         RateLimiter::for('login', fn (Request $request) => [
-            Limit::perMinutes(15, 5)->by('login:'.preg_replace('/\D/', '', (string) $request->input('phone'))),
+            Limit::perMinutes(15, 5)->by('login:'.mb_strtolower(trim((string) $request->input('login', $request->user()?->id ?? $request->session()->getId())))),
             Limit::perMinute(20)->by('login-ip:'.$request->ip()),
         ]);
     }

@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\OtpService;
-use App\Services\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
-/** Log in with mobile number + PIN. Staff also need an SMS code every time, when SMS codes are on. */
+/**
+ * Log in with a username (or mobile number) and password.
+ * Staff with a number also need an SMS code every time, when SMS codes are on.
+ */
 class LoginController extends Controller
 {
     public function __construct(private OtpService $otp) {}
@@ -22,19 +24,18 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate(['phone' => 'required|string', 'pin' => 'required|digits:6']);
+        $request->validate(['login' => 'required|string|max:40', 'password' => 'required|string|max:72']);
 
-        $phone = Phone::normalize($request->input('phone'));
-        $user = $phone ? User::where('phone', $phone)->first() : null;
+        $user = User::findByLogin($request->input('login'));
 
-        if (! $user || ! Hash::check($request->input('pin'), $user->pin)) {
-            return back()->withInput($request->only('phone'))->withErrors(['pin' => 'The number or PIN is wrong.']);
+        if (! $user || ! Hash::check($request->input('password'), $user->password)) {
+            return back()->withInput($request->only('login'))->withErrors(['password' => 'The username or password is wrong.']);
         }
         if ($user->status !== 'active') {
-            return back()->withErrors(['phone' => 'This account is suspended. Call the Obrero safety team for help.']);
+            return back()->withErrors(['login' => 'This account is suspended. Call the Obrero safety team for help.']);
         }
 
-        if ($user->isStaff() && config('services.sms.codes')) {
+        if ($user->isStaff() && $user->hasPhone() && config('services.sms.codes')) {
             $this->otp->send($user->phone, 'staff_login');
             $request->session()->put('staff_login', $user->id);
 
@@ -86,8 +87,8 @@ class LoginController extends Controller
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
 
-        if ($user->pin_must_change) {
-            return redirect()->route('pin.edit');
+        if ($user->password_must_change) {
+            return redirect()->route('password.edit');
         }
 
         return redirect()->intended(route('home'));

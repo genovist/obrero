@@ -4,7 +4,8 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\QueueController;
 use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\PinController;
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\RecoveryController;
 use App\Http\Controllers\Auth\SignupController;
 use App\Http\Controllers\Employer\JobPostController;
 use App\Http\Controllers\Employer\WorkerDirectoryController;
@@ -22,30 +23,35 @@ Route::get('/safety', [HomeController::class, 'safety'])->name('safety');
 Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
 
-// Sign up and log in: mobile number, SMS code, 6-digit PIN.
+// Sign up and log in: username and password. A mobile number is optional.
 Route::middleware('guest')->group(function () {
     Route::get('/signup', [SignupController::class, 'create'])->name('signup');
-    Route::post('/signup', [SignupController::class, 'sendCode'])->middleware('throttle:otp')->name('signup.send');
+    Route::post('/signup', [SignupController::class, 'start'])->middleware('throttle:otp')->name('signup.send');
     Route::get('/signup/code', [SignupController::class, 'showCode'])->name('signup.code');
-    Route::post('/signup/code', [SignupController::class, 'verifyCode'])->name('signup.verify');
+    Route::post('/signup/code', [SignupController::class, 'verifyCode'])->middleware('throttle:login')->name('signup.verify');
     Route::post('/signup/resend', [SignupController::class, 'resend'])->middleware('throttle:otp')->name('signup.resend');
-    Route::get('/signup/pin', [SignupController::class, 'showPin'])->name('signup.pin');
-    Route::post('/signup/pin', [SignupController::class, 'store'])->name('signup.store');
+    Route::get('/signup/password', [SignupController::class, 'showPassword'])->name('signup.password');
+    Route::post('/signup/password', [SignupController::class, 'store'])->name('signup.store');
 
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login')->name('login.attempt');
     Route::get('/login/code', [LoginController::class, 'showCode'])->name('login.code');
     Route::post('/login/code', [LoginController::class, 'verifyCode'])->middleware('throttle:login')->name('login.verify');
+
+    Route::get('/recover', [RecoveryController::class, 'show'])->name('recover');
+    Route::post('/recover', [RecoveryController::class, 'recover'])->middleware('throttle:login')->name('recover.attempt');
 });
 
-// Pick a new PIN after staff gave a temporary one.
+// Pick a new password after staff gave a temporary one; see a recovery code once.
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-    Route::get('/pin', [PinController::class, 'edit'])->name('pin.edit');
-    Route::post('/pin', [PinController::class, 'update'])->name('pin.update');
+    Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::post('/password', [PasswordController::class, 'update'])->middleware('throttle:login')->name('password.update');
+    Route::get('/recovery-code', [PasswordController::class, 'showRecoveryCode'])->name('recovery.show');
+    Route::post('/recovery-code', [PasswordController::class, 'newRecoveryCode'])->middleware('throttle:login')->name('recovery.new');
 });
 
-Route::middleware(['auth', 'pin.fresh'])->group(function () {
+Route::middleware(['auth', 'password.fresh'])->group(function () {
     Route::get('/home', [HomeController::class, 'home'])->name('home');
 
     // Profile and papers, for workers and employers.
@@ -99,6 +105,6 @@ Route::middleware(['auth', 'pin.fresh'])->group(function () {
         Route::post('/reports/{report}', [ReportsController::class, 'update'])->name('reports.update');
         Route::post('/users/{user}/status', [ReportsController::class, 'status'])->name('users.status');
         Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
-        Route::post('/accounts/{user}/pin', [AccountController::class, 'resetPin'])->name('accounts.pin');
+        Route::post('/accounts/{user}/password', [AccountController::class, 'resetPassword'])->name('accounts.password');
     });
 });

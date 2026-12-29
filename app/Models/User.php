@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Phone;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -17,25 +18,40 @@ class User extends Authenticatable
 
     public const STAFF = 'staff';
 
-    protected $fillable = ['phone', 'pin', 'role', 'staff_role', 'status', 'consented_at', 'last_login_at'];
+    protected $fillable = ['username', 'phone', 'password', 'role', 'staff_role', 'status', 'contact_name', 'contact_phone', 'consented_at', 'last_login_at'];
 
-    protected $hidden = ['pin', 'remember_token'];
+    protected $hidden = ['password', 'recovery_code', 'remember_token'];
 
     protected function casts(): array
     {
         return [
-            'pin' => 'hashed',
+            'password' => 'hashed',
+            'recovery_code' => 'hashed',
             'consented_at' => 'datetime',
             'last_login_at' => 'datetime',
             'phone_verified_at' => 'datetime',
-            'pin_must_change' => 'boolean',
+            'password_must_change' => 'boolean',
         ];
     }
 
-    /** Laravel's auth expects a password column; ours is the PIN. */
-    public function getAuthPasswordName(): string
+    /** Find an account by username or mobile number, as typed on the login form. */
+    public static function findByLogin(string $login): ?self
     {
-        return 'pin';
+        $login = trim($login);
+        if ($login === '') {
+            return null;
+        }
+        $phone = Phone::normalize($login);
+        if ($phone && preg_match('/^[\d\s+()-]+$/', $login)) {
+            return static::where('phone', $phone)->first();
+        }
+
+        return static::where('username', mb_strtolower($login))->first();
+    }
+
+    public function hasPhone(): bool
+    {
+        return $this->phone !== null;
     }
 
     public function workerProfile(): HasOne
@@ -68,13 +84,16 @@ class User extends Authenticatable
         return $this->role === self::EMPLOYER;
     }
 
-    /** PINs too easy to guess, refused everywhere a PIN is chosen. */
-    public const WEAK_PINS = ['123456', '000000', '111111', '654321', '123123', '121212', '112233'];
-
-    /** True when the number was confirmed with an SMS code (false while sign-up runs without SMS). */
+    /** True when the number was confirmed with an SMS code (false while sign-up runs without SMS, or with no number). */
     public function phoneConfirmed(): bool
     {
-        return $this->phone_verified_at !== null;
+        return $this->phone !== null && $this->phone_verified_at !== null;
+    }
+
+    /** The number staff can call: the person's own, or else a relative's. */
+    public function reachNumber(): ?string
+    {
+        return $this->phone ?? $this->contact_phone;
     }
 
     public function isStaff(): bool
@@ -106,9 +125,14 @@ class User extends Authenticatable
         return $p ? $p->first_name.' '.mb_substr($p->last_name, 0, 1).'.' : 'Obrero staff';
     }
 
-    /** 09171234567 -> 0917 123 4567 */
-    public function prettyPhone(): string
+    /** 09171234567 -> 0917 123 4567. Pass another number (like contact_phone) to format that one. */
+    public function prettyPhone(?string $number = null): string
     {
-        return substr($this->phone, 0, 4).' '.substr($this->phone, 4, 3).' '.substr($this->phone, 7);
+        $number ??= $this->phone;
+        if ($number === null) {
+            return 'no mobile number';
+        }
+
+        return substr($number, 0, 4).' '.substr($number, 4, 3).' '.substr($number, 7);
     }
 }

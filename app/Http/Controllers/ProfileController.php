@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Barangay;
 use App\Models\Trade;
+use App\Models\User;
+use App\Services\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** The "Me" page: a worker's or employer's own profile. */
 class ProfileController extends Controller
@@ -33,6 +36,8 @@ class ProfileController extends Controller
             'last_name' => 'required|string|max:60',
             'barangay_id' => 'required|exists:barangays,id',
         ];
+
+        $contact = $this->validateContact($request);
 
         if ($user->isWorker()) {
             $data = $request->validate($common + [
@@ -63,6 +68,12 @@ class ProfileController extends Controller
             $user->setRelation('employerProfile', $profile);
         }
 
+        $user->fill($contact);
+        if ($user->isDirty('phone')) {
+            $user->phone_verified_at = null; // a new number has not been confirmed by SMS
+        }
+        $user->save();
+
         // Changing the name or birthday on a verified profile means the papers must be checked again.
         if ($nameChanged && $profile->status === 'verified') {
             $profile->forceFill(['status' => 'pending', 'verified_at' => null, 'submitted_at' => now()])->save();
@@ -85,5 +96,37 @@ class ProfileController extends Controller
         ]);
 
         return back()->with('status', 'Saved.');
+    }
+
+    /** Own mobile number and a relative's number: both optional, both normalized to 09XXXXXXXXX. */
+    private function validateContact(Request $request): array
+    {
+        $user = $request->user();
+        $request->validate([
+            'phone' => 'nullable|string|max:20',
+            'contact_name' => 'nullable|string|max:60',
+            'contact_phone' => 'nullable|string|max:20',
+        ]);
+
+        $errors = [];
+        $out = ['contact_name' => $request->input('contact_name') ?: null];
+        foreach (['phone', 'contact_phone'] as $field) {
+            $raw = $request->input($field);
+            $out[$field] = filled($raw) ? Phone::normalize($raw) : null;
+            if (filled($raw) && ! $out[$field]) {
+                $errors[$field] = 'Type an 11-digit mobile number, like 0917 555 0142, or leave it empty.';
+            }
+        }
+        if ($out['phone'] && User::where('phone', $out['phone'])->whereKeyNot($user->id)->exists()) {
+            $errors['phone'] = 'Another account already uses this number.';
+        }
+        if ($out['contact_phone'] && $out['contact_phone'] === $out['phone']) {
+            $out['contact_phone'] = null;
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $out;
     }
 }

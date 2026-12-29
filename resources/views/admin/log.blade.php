@@ -9,7 +9,7 @@
   @forelse($entries as $e)
     <tr @if($e->unusual) style="background:var(--warn-tint)" @endif>
       <td>{{ $e->created_at->timezone('Asia/Manila')->format('j M, g:i A') }}</td>
-      <td>{{ $e->viewer->prettyPhone() }} ({{ $e->viewer->staff_role }})</td>
+      <td>{{ $e->viewer->username ?? $e->viewer->prettyPhone() }} ({{ $e->viewer->staff_role }})</td>
       <td>{{ $e->subject->publicName() }}</td>
       <td>{{ $e->document?->label() }}</td>
       <td>{{ $e->reason }}@if($e->unusual) <span class="badge warn">Unusual</span>@endif</td>
