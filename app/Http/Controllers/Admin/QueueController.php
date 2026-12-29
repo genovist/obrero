@@ -70,7 +70,7 @@ class QueueController extends Controller
                 $profile->forceFill(['status' => 'needs_fix'])->save();
             }
             $sms->send($document->user->phone, 'paper_returned',
-                "OBRERO: Kinahanglan sang bag-o nga litrato sang imo {$document->label()}. Rason: {$data['reason']}. Buksi ang Obrero para mag-upload liwat.");
+                "OBREROS: Kinahanglan sang bag-o nga litrato sang imo {$document->label()}. Rason: {$data['reason']}. Buksi ang Obreros para mag-upload liwat.");
         }
 
         return back()->with('status', $document->label().($data['decision'] === 'cleared' ? ' cleared.' : ' returned.'));
@@ -96,8 +96,8 @@ class QueueController extends Controller
         ])->save();
 
         $sms->send($user->phone, 'verified', $user->isWorker()
-            ? 'OBRERO: Verified ka na! Makita ka na sang mga employer. Siguruha nga naka-ON ang "Available for work".'
-            : 'OBRERO: Verified ka na! Pwede ka na mag-post sang obra kag mag-message sa mga trabahador.');
+            ? 'OBREROS: Verified ka na! Makita ka na sang mga employer. Siguruha nga naka-ON ang "Available for work".'
+            : 'OBREROS: Verified ka na! Pwede ka na mag-post sang obra kag mag-message sa mga trabahador.');
 
         return redirect()->route('admin.queue', ['tab' => $user->isWorker() ? 'workers' : 'employers'])
             ->with('status', $user->publicName().' is verified.');
@@ -112,7 +112,7 @@ class QueueController extends Controller
         $data = $request->validate(['reason' => 'required|string|max:300']);
         $profile->forceFill(['status' => 'rejected', 'rejection_reason' => $data['reason']])->save();
 
-        $sms->send($user->phone, 'rejected', "OBRERO: Indi namon ma-verify ang imo account. Rason: {$data['reason']}. Para sa bulig, kadto sa Obrero.");
+        $sms->send($user->phone, 'rejected', "OBREROS: Indi namon ma-verify ang imo account. Rason: {$data['reason']}. Para sa bulig, kadto sa Obreros.");
 
         return redirect()->route('admin.queue')->with('status', 'Rejected, and the reason was sent by SMS.');
     }

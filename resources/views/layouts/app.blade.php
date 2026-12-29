@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', 'Obrero') · Obrero Victorias</title>
-<meta name="description" content="Obrero: a verified directory of trabahadores in Victorias City, Negros Occidental. Free for workers.">
+<title>@yield('title', 'Obreros') · Obreros Victorias</title>
+<meta name="description" content="Obreros: a verified directory of trabahadores in Victorias City, Negros Occidental. Free for workers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif&display=swap">
@@ -14,7 +14,7 @@
 @php($me = auth()->user())
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="{{ $me ? route('home') : route('landing') }}">Obrer<span>o</span></a>
+    <a class="brand" href="{{ $me ? route('home') : route('landing') }}">Obrer<span>o</span>s</a>
     <nav class="main" aria-label="Main">
       @if(! $me)
         <a href="{{ route('about') }}" @class(['on' => request()->routeIs('about')])>About</a>
@@ -52,7 +52,7 @@
 </main>
 <footer class="bottom">
   <div class="wrap">
-    <p><strong>Obrero will never ask a worker for payment.</strong> <span lang="hil">Indi gid magbayad para makakuha sang obra.</span></p>
+    <p><strong>Obreros will never ask a worker for payment.</strong> <span lang="hil">Indi gid magbayad para makakuha sang obra.</span></p>
     <a href="{{ route('about') }}">About and FAQ</a><a href="{{ route('safety') }}">Safety center</a><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('terms') }}">Terms of use</a>
     <p class="small">Victorias City, Negros Occidental · In danger now? Call 911 · DOLE hotline 1349</p>
   </div>

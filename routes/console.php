@@ -6,7 +6,7 @@ use App\Services\Phone;
 use Illuminate\Support\Facades\Artisan;
 
 /*
- * Create or update an Obrero staff account.
+ * Create or update an Obreros staff account.
  *   php artisan obrero:staff maria.admin --phone=09171234567 --role=super_admin
  * Roles: super_admin (everything), verifier (papers), safety (reports and bans).
  * Asks for the password, so run it in a terminal. With SMS codes on, staff with a number also need a code at login.
@@ -44,7 +44,7 @@ Artisan::command('obrero:staff {username} {--phone=} {--role=verifier}', functio
     ]));
 
     $this->info("Staff account ready: {$username} ({$role}).");
-})->purpose('Create or update an Obrero staff account');
+})->purpose('Create or update an Obreros staff account');
 
 /*
  * Turn an account that signed up on the website into a staff account.
@@ -80,4 +80,4 @@ Artisan::command('obrero:promote {login} {--role=verifier} {--force : Also promo
     $user->forceFill(['role' => User::STAFF, 'staff_role' => $role])->save();
 
     $this->info(($user->username ?? $user->phone)." is now staff ({$role}). Log out and log in again to see the staff pages.");
-})->purpose('Make an existing account Obrero staff');
+})->purpose('Make an existing account Obreros staff');

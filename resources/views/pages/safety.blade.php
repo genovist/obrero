@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Safety center')
 @section('content')
-<h1>Deals recorded on Obrero are protected.</h1>
-<p class="hil" lang="hil" style="font-size:1.1rem">Protektado ang kasabutan nga nakasulat sa Obrero.</p>
+<h1>Deals recorded on Obreros are protected.</h1>
+<p class="hil" lang="hil" style="font-size:1.1rem">Protektado ang kasabutan nga nakasulat sa Obreros.</p>
 <p>If something goes wrong, a written record of the dates and the pay helps your barangay or DOLE act on it. A deal made only by text or word of mouth leaves nothing to show them.</p>
 <div class="grid cols-2" style="margin-top:20px">
   <div class="card">
@@ -31,6 +31,6 @@
     <tr><td><strong>Your barangay hall</strong></td><td>Victorias City</td></tr>
     <tr><td><strong>1349</strong></td><td>DOLE hotline</td></tr>
   </table>
-  <p class="small" style="margin-top:10px">To report a person on Obrero privately, open their profile or your messages with them and tap <strong>Report a problem</strong>.</p>
+  <p class="small" style="margin-top:10px">To report a person on Obreros privately, open their profile or your messages with them and tap <strong>Report a problem</strong>.</p>
 </div>
 @endsection

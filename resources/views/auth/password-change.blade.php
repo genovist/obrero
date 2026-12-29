@@ -5,7 +5,7 @@
 <h1>Change your password</h1>
 <p class="hil" lang="hil">Bag-uha ang imo password.</p>
 @if($forced)
-  <div class="notice"><x-bi en="Obrero staff gave you a temporary password. Pick your own password now. Don't share it, not even with Obrero staff." hil="Temporaryo lang ang password nga ginhatag sang Obrero staff. Pili sang imo kaugalingon nga password subong. Indi ini ipakita bisan sa Obrero staff."/></div>
+  <div class="notice"><x-bi en="Obreros staff gave you a temporary password. Pick your own password now. Don't share it, not even with Obreros staff." hil="Temporaryo lang ang password nga ginhatag sang Obreros staff. Pili sang imo kaugalingon nga password subong. Indi ini ipakita bisan sa Obreros staff."/></div>
 @endif
 <form method="post" action="{{ route('password.update') }}" class="card">
   @csrf

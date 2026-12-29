@@ -85,7 +85,7 @@ class JobPostController extends Controller
 
         if ($data['stage'] === 'declined') {
             $sms->send($application->worker->phone, 'declined',
-                "OBRERO: Salamat sa pag-aplay sa \"{$job->title}\". Napuno na ini, pero may iban pa nga obra sa Obrero.");
+                "OBREROS: Salamat sa pag-aplay sa \"{$job->title}\". Napuno na ini, pero may iban pa nga obra sa Obreros.");
         }
 
         // When every slot is filled, the job closes by itself.

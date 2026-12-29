@@ -1,8 +1,8 @@
-# Obrero
+# Obreros
 
 **Skills first. Diploma optional.** *Ang pangabuhi indi nagasukot sang diploma.*
 
-Obrero is a verified directory of trabahadores in Victorias City, Negros Occidental. Workers join free, send their bio data, barangay clearance and a valid ID, and a person checks them by hand. Employers find verified workers nearby, message them, and post jobs.
+Obreros is a verified directory of trabahadores in Victorias City, Negros Occidental. Workers join free, send their bio data, barangay clearance and a valid ID, and a person checks them by hand. Employers find verified workers nearby, message them, and post jobs.
 
 Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
@@ -46,7 +46,7 @@ Demo logins (password "kape mangga 482913"): worker `teodoro`, employer `edwin.l
 ## Deploy to Hostinger (obrero.genovist.com)
 
 1. In hPanel, add the subdomain **obrero.genovist.com** (free) and turn on SSL. Set its PHP version to 8.3 or newer.
-2. Create a MySQL database and user for Obrero in hPanel.
+2. Create a MySQL database and user for Obreros in hPanel.
 3. Over SSH, clone this repository outside the web folder, for example `~/obrero`, then run `composer install --no-dev --optimize-autoloader`.
 4. Point the subdomain's web root at `~/obrero/public` (or replace its `public_html` folder with a link to it).
 5. Create `.env` on the server from `.env.example` with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://obrero.genovist.com`, the MySQL details (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`), and `SMS_DRIVER=semaphore` with your Semaphore key. Run `php artisan key:generate`. Never commit `.env`.

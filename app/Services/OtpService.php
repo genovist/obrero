@@ -28,7 +28,7 @@ class OtpService
             'expires_at' => now()->addMinutes(self::TTL_MINUTES),
         ]);
 
-        $this->sms->send($phone, 'otp', "OBRERO: {$code} ang imo code. Indi ini ipakita kay bisan sin-o. Valid for ".self::TTL_MINUTES.' minutes.');
+        $this->sms->send($phone, 'otp', "OBREROS: {$code} ang imo code. Indi ini ipakita kay bisan sin-o. Valid for ".self::TTL_MINUTES.' minutes.');
     }
 
     public function verify(string $phone, string $purpose, string $code): bool

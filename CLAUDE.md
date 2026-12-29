@@ -1,8 +1,10 @@
-# Obrero
+# Obreros
 
 Verified directory of workers (trabahadores): blue-collar and pink-collar jobs first; heavy sanitation (black-collar), office, tech, green and freelance work are coming soon, in Victorias City, Negros Occidental.
-Workers, employers and Obrero staff; barangay desks and the City PESO come later.
+Workers, employers and Obreros staff; barangay desks and the City PESO come later.
 User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
+
+The brand is **Obreros** (renamed from Obrero, December 2026). The web address, repository, `obrero.css`/`obrero.js` and `obrero:` commands keep the old name on purpose.
 
 ## Stack
 - Laravel 13, PHP 8.3+, MySQL in production (SQLite locally and in tests).

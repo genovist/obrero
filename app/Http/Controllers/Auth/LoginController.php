@@ -32,7 +32,7 @@ class LoginController extends Controller
             return back()->withInput($request->only('login'))->withErrors(['password' => 'The username or password is wrong.']);
         }
         if ($user->status !== 'active') {
-            return back()->withErrors(['login' => 'This account is suspended. Call the Obrero safety team for help.']);
+            return back()->withErrors(['login' => 'This account is suspended. Call the Obreros safety team for help.']);
         }
 
         if ($user->isStaff() && $user->hasPhone() && config('services.sms.codes')) {

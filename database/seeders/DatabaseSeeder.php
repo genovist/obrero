@@ -6,7 +6,7 @@ use App\Models\Barangay;
 use App\Models\Trade;
 use Illuminate\Database\Seeder;
 
-/** Reference data: Victorias City's 26 barangays and the trades on Obrero. Safe to run again. */
+/** Reference data: Victorias City's 26 barangays and the trades on Obreros. Safe to run again. */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void

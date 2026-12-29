@@ -45,7 +45,7 @@ class JobBoardController extends Controller
 
         if ($application->wasRecentlyCreated) {
             $sms->send($jobPost->employer->phone, 'application',
-                "OBRERO: May bag-o nga nag-aplay sa \"{$jobPost->title}\". Tan-awa sa Obrero: ".route('posts.show', $jobPost));
+                "OBREROS: May bag-o nga nag-aplay sa \"{$jobPost->title}\". Tan-awa sa Obreros: ".route('posts.show', $jobPost));
         }
 
         return back()->with('status', 'You applied. The employer can now see your profile and message you.');

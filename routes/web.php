@@ -93,7 +93,7 @@ Route::middleware(['auth', 'password.fresh'])->group(function () {
         Route::post('/applications/{application}', [JobPostController::class, 'stage'])->name('applications.stage');
     });
 
-    // Obrero staff.
+    // Obreros staff.
     Route::middleware('role:staff')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [QueueController::class, 'index'])->name('queue');
         Route::get('/review/{user}', [QueueController::class, 'show'])->name('review');

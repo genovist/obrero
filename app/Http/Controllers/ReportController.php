@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Private reports, seen only by Obrero safety staff. */
+/** Private reports, seen only by Obreros safety staff. */
 class ReportController extends Controller
 {
     public function create(Request $request, User $user)

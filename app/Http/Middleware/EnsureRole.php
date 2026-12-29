@@ -18,7 +18,7 @@ class EnsureRole
             Auth::logout();
             $request->session()->invalidate();
 
-            return redirect()->route('login')->with('error', 'Your account is suspended. Call the Obrero safety team for help.');
+            return redirect()->route('login')->with('error', 'Your account is suspended. Call the Obreros safety team for help.');
         }
 
         abort_unless($user->role === $role, 403);

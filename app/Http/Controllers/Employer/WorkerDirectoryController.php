@@ -69,7 +69,7 @@ class WorkerDirectoryController extends Controller
         $conversation->update(['last_message_at' => now()]);
 
         $sms->send($worker->phone, 'message',
-            "OBRERO: May mensahe ka gikan kay {$employer->publicName()}. Basaha: ".route('messages.show', $conversation));
+            "OBREROS: May mensahe ka gikan kay {$employer->publicName()}. Basaha: ".route('messages.show', $conversation));
 
         return redirect()->route('messages.show', $conversation);
     }

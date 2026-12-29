@@ -51,7 +51,7 @@ class ProfileController extends Controller
                 'daily_rate' => 'required|integer|min:100|max:10000',
                 'about' => 'nullable|string|max:600',
             ], [
-                'birthday.before' => 'You must be 18 or older to work through Obrero.',
+                'birthday.before' => 'You must be 18 or older to work through Obreros.',
                 'trades.*.in' => 'That kind of work is coming soon. Please choose one that is open now.',
             ]);
 

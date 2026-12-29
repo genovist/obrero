@@ -17,7 +17,7 @@ class Passwords
         '12345678', '123456789', '1234567890', '87654321', '11111111', '00000000', '12341234', '11223344',
         'password', 'password1', 'password123', 'passw0rd', 'qwertyuiop', 'qwerty123', 'abcd1234', 'abc12345',
         'iloveyou', 'iloveyou1', 'mahalkita', 'mahalko', 'iloveu123', 'princess', 'sunshine', 'welcome1',
-        'obrero123', 'obrero1234', 'victorias', 'victorias1', 'negros123', 'philippines', 'pilipinas',
+        'obrero123', 'obrero1234', 'obreros123', 'obreros1234', 'victorias', 'victorias1', 'negros123', 'philippines', 'pilipinas',
         'jesus123', 'godisgood', 'letmein1', 'trabaho123', 'trabahador',
     ];
 
@@ -84,10 +84,10 @@ class Passwords
         return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $code));
     }
 
-    /** A temporary password staff read out to the person, like obrero-K7QX-M2PA. */
+    /** A temporary password staff read out to the person, like obreros-K7QX-M2PA. */
     public static function makeTemporary(): string
     {
-        return 'obrero-'.self::randomChars(4).'-'.self::randomChars(4);
+        return 'obreros-'.self::randomChars(4).'-'.self::randomChars(4);
     }
 
     private static function randomChars(int $length): string
