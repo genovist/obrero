@@ -54,6 +54,7 @@
   </div>
   <div class="field"><label for="about">About your work (optional)</label>
     <textarea id="about" name="about" maxlength="600" placeholder="For example: roof framing, cabinets, 2-storey houses. May sariling gamit.">{{ old('about', $profile?->about) }}</textarea></div>
+  @include('partials.contact-fields')
   <button class="btn primary block" type="submit">{{ $profile ? 'Save' : 'Next: send papers' }}</button>
 </form>
 
@@ -66,7 +67,7 @@
       <label class="check"><input type="checkbox" name="hidden" value="1" @checked($profile->hidden)> <span>Hide my profile (employers can't find you) <span class="hil" lang="hil">Tago-a ang akon profile</span></span></label>
       <button class="btn small" type="submit">Save settings</button>
     </form>
-    <p style="margin-top:12px"><a href="{{ route('papers.index') }}">Your papers</a> · Mobile: {{ $user->prettyPhone() }}</p>
+    <p style="margin-top:12px"><a href="{{ route('papers.index') }}">Your papers</a> · Username: {{ $user->username }} · <a href="{{ route('password.edit') }}">Change password</a></p>
     <p class="small muted">To delete your account or get a copy of your data, call the Obrero safety team. We answer within 15 days.</p>
   </div>
 @endif

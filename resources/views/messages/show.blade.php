@@ -5,8 +5,9 @@
 @php($me = auth()->user())
 <p><a href="{{ route('messages.index') }}">← Messages</a></p>
 <h1>{{ $other->isEmployer() ? $other->employerProfile?->displayName() : $other->publicName() }}</h1>
-@if($conversation->number_shared)
-  <p class="small">Mobile: <strong>{{ $me->isEmployer() ? $other->prettyPhone() : $me->prettyPhone() }}</strong> (shared by the worker)</p>
+@php($worker = $me->isWorker() ? $me : $other)
+@if($conversation->number_shared && $worker->reachNumber())
+  <p class="small">@if($worker->hasPhone())Mobile: <strong>{{ $worker->prettyPhone() }}</strong>@else Contact: <strong>{{ $worker->contact_name }} {{ $worker->prettyPhone($worker->contact_phone) }}</strong>@endif (shared by the worker)</p>
 @endif
 <div class="card bubbles" style="margin:12px 0">
   @foreach($conversation->messages as $m)
@@ -21,9 +22,10 @@
     @endif
   @endforeach
 </div>
-@if($me->isWorker() && ! $conversation->number_shared)
+@if($me->isWorker() && ! $conversation->number_shared && $me->reachNumber())
   <form method="post" action="{{ route('messages.share', $conversation) }}" class="notice small">@csrf
-    Only share your number if you're comfortable. You can keep talking here. <button class="btn small" type="submit">Share my number</button></form>
+    <x-bi en="Only share your number if you're comfortable. You can keep talking here." hil="Ipakita lang ang imo numero kon komportable ka. Pwede kamo magpadayon sa pag-istorya diri."/>
+    <button class="btn small" type="submit">{{ $me->hasPhone() ? 'Share my number' : 'Share my contact number' }}</button></form>
 @endif
 <form method="post" action="{{ route('messages.store', $conversation) }}" class="card">
   @csrf

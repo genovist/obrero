@@ -35,6 +35,7 @@
         <a href="{{ route('admin.reports') }}" @class(['on' => request()->routeIs('admin.reports')])>Reports</a>
         <a href="{{ route('admin.accounts') }}" @class(['on' => request()->routeIs('admin.accounts')])>Accounts</a>
         @if($me->staff_role === 'super_admin')<a href="{{ route('admin.log') }}" @class(['on' => request()->routeIs('admin.log')])>ID access log</a>@endif
+        <a href="{{ route('password.edit') }}" @class(['on' => request()->routeIs('password.edit')])>Password</a>
       @endif
       @if($me)
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Log out</button></form>

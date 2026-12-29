@@ -27,7 +27,8 @@
       @foreach($barangays as $b)<option value="{{ $b->id }}" @selected(old('barangay_id', $profile?->barangay_id) == $b->id)>{{ $b->label() }}</option>@endforeach
     </select><x-field-error name="barangay_id"/></div>
   <p class="small muted">Your full name, ID and street address are never shown. Workers see your first name and last initial (or your business name) and your barangay.</p>
+  @include('partials.contact-fields')
   <button class="btn primary block" type="submit">{{ $profile ? 'Save' : 'Next: send papers' }}</button>
 </form>
-@if($profile)<p style="margin-top:16px"><a href="{{ route('papers.index') }}">Your papers</a> · Mobile: {{ $user->prettyPhone() }}</p>@endif
+@if($profile)<p style="margin-top:16px"><a href="{{ route('papers.index') }}">Your papers</a> · Username: {{ $user->username }} · <a href="{{ route('password.edit') }}">Change password</a></p>@endif
 @endsection

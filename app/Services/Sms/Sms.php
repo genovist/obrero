@@ -15,8 +15,13 @@ class Sms
 {
     public function __construct(private SmsSender $sender) {}
 
-    public function send(string $phone, string $kind, string $message): bool
+    /** People without a mobile number get nothing by SMS; they see everything in the app. */
+    public function send(?string $phone, string $kind, string $message): bool
     {
+        if ($phone === null || $phone === '') {
+            return false;
+        }
+
         try {
             $ref = $this->sender->send($phone, $message);
             SmsLog::create(['phone' => $phone, 'kind' => $kind, 'body' => $message,

@@ -6,13 +6,13 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** After staff give a temporary PIN, nothing else opens until the person picks a new one. */
-class EnsurePinChanged
+/** After staff give a temporary password, nothing else opens until the person picks a new one. */
+class EnsurePasswordChanged
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->pin_must_change) {
-            return redirect()->route('pin.edit');
+        if ($request->user()?->password_must_change) {
+            return redirect()->route('password.edit');
         }
 
         return $next($request);

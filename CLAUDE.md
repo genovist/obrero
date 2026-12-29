@@ -10,7 +10,7 @@ User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 - Hosted at https://obrero.genovist.com (Hostinger subdomain). The main genovist.com site must never be touched.
 
 ## Rules
-- The mobile number is the account: SMS code at sign-up, then a 6-digit PIN. Staff need an SMS code on every login. `SMS_CODES=false` (live for now, no paid SMS) skips the codes; numbers are then kept unconfirmed (`phone_verified_at` null) and flagged to staff. Forgotten PINs: staff give a temporary PIN after an ID check (`/admin/accounts`).
+- Accounts log in with a username (or their mobile number) and a password of 8+ characters; `App\Services\Passwords` holds the rules. The mobile number is optional, since not everyone has one; a relative's `contact_phone` can stand in for staff checks. Forgotten passwords: the one-time recovery code from sign-up (`/recover`), or staff give a temporary password after an ID check (`/admin/accounts`). With `SMS_CODES=true`, a number given at sign-up is confirmed by SMS code and staff with a number need a code on every login; `SMS_CODES=false` (live for now, no paid SMS) skips codes and numbers stay unconfirmed (`phone_verified_at` null), flagged to staff. Never SMS someone with no number (`Sms::send` skips null).
 - ID and paper photos go through `App\Services\PaperStore` only: encrypted on the private `papers` disk, streamed by `PaperController`, every non-owner view written to the append-only `access_logs`.
 - Employers see a worker's first name and last initial; never the phone number unless the worker shares it.
 - Workers never pay. Never add a fee aimed at workers, or lending ads.
@@ -21,5 +21,5 @@ User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
 ## Commands
 - `php artisan test`
-- `php artisan migrate --seed` (barangays and trades), `php artisan db:seed --class=DemoSeeder` (local demo data, PIN 482913)
-- `php artisan obrero:promote 09XXXXXXXXX --role=super_admin` (an account made on the website becomes staff), or `php artisan obrero:staff 09XXXXXXXXX --role=super_admin` (asks for a PIN)
+- `php artisan migrate --seed` (barangays and trades), `php artisan db:seed --class=DemoSeeder` (local demo data, password "kape mangga 482913")
+- `php artisan obrero:promote <username> --role=super_admin` (an account made on the website becomes staff), or `php artisan obrero:staff <username> --phone=09XXXXXXXXX --role=super_admin` (asks for a password)
