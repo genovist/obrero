@@ -122,7 +122,7 @@ class User extends Authenticatable
     {
         $p = $this->profile();
 
-        return $p ? $p->first_name.' '.mb_substr($p->last_name, 0, 1).'.' : 'Obrero staff';
+        return $p ? $p->first_name.' '.mb_substr($p->last_name, 0, 1).'.' : 'Obreros staff';
     }
 
     /** 09171234567 -> 0917 123 4567. Pass another number (like contact_phone) to format that one. */

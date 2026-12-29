@@ -19,5 +19,5 @@
   <button class="btn primary block" type="submit"><x-bi en="Log in" hil="Sulod"/></button>
 </form>
 <p style="margin-top:16px"><a href="{{ route('recover') }}"><x-bi en="Forgot your password?" hil="Nalipatan ang password?"/></a></p>
-<p>New to Obrero? <a href="{{ route('signup') }}">Register, free</a></p>
+<p>New to Obreros? <a href="{{ route('signup') }}">Register, free</a></p>
 @endsection

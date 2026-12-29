@@ -4,7 +4,7 @@
 @section('content')
 <h1>Make a password</h1>
 <p class="hil" lang="hil">Maghimo sang password.</p>
-<p><x-bi en="At least 8 characters. Three words you'll remember work well, like mangga ulan bisikleta. Don't share it, not even with Obrero staff." hil="Indi magnubo sa 8 ka letra. Maayo ang tatlo ka tinaga nga madumdoman mo. Indi ini ipakita bisan sa Obrero staff."/></p>
+<p><x-bi en="At least 8 characters. Three words you'll remember work well, like mangga ulan bisikleta. Don't share it, not even with Obreros staff." hil="Indi magnubo sa 8 ka letra. Maayo ang tatlo ka tinaga nga madumdoman mo. Indi ini ipakita bisan sa Obreros staff."/></p>
 <form method="post" action="{{ route('signup.store') }}" class="card">
   @csrf
   <p class="small">Username: <strong>{{ $username }}</strong></p>
@@ -20,8 +20,8 @@
   <label class="check"><input type="checkbox" name="adult" value="1" required> <span>I am 18 years old or older.</span></label>
   <label class="check"><input type="checkbox" name="terms" value="1" required> <span>I agree to the <a href="{{ route('terms') }}" target="_blank">Terms of Use</a>.</span></label>
   <label class="check"><input type="checkbox" name="consent" value="1" required>
-    <span>I allow Obrero to keep my ID and clearance to verify me, as explained in the <a href="{{ route('privacy') }}" target="_blank">Privacy policy</a>.
-    <span class="hil" lang="hil">Ginatugutan ko ang Obrero nga tipigan ang akon ID kag clearance.</span></span></label>
+    <span>I allow Obreros to keep my ID and clearance to verify me, as explained in the <a href="{{ route('privacy') }}" target="_blank">Privacy policy</a>.
+    <span class="hil" lang="hil">Ginatugutan ko ang Obreros nga tipigan ang akon ID kag clearance.</span></span></label>
   <x-field-error name="adult"/><x-field-error name="terms"/><x-field-error name="consent"/>
   <button class="btn primary block" type="submit"><x-bi en="Create account" hil="Himua ang account"/></button>
 </form>

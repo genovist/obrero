@@ -52,7 +52,7 @@ class MessageController extends Controller
         if (! $previous || $previous->lt(now()->subHour())) {
             $other = $conversation->otherParty($user);
             $sms->send($other->phone, 'message',
-                "OBRERO: May bag-o nga mensahe gikan kay {$user->publicName()}. Basaha: ".route('messages.show', $conversation));
+                "OBREROS: May bag-o nga mensahe gikan kay {$user->publicName()}. Basaha: ".route('messages.show', $conversation));
         }
 
         return back();

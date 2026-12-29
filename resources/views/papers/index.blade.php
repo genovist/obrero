@@ -5,7 +5,7 @@
 @php($isWorker = auth()->user()->isWorker())
 <h1>Upload your papers</h1>
 <p class="hil" lang="hil">I-upload ang imo mga papeles.</p>
-<p>All of these are required before {{ $isWorker ? 'an employer can see your profile' : 'you can post jobs or message workers' }}. Only Obrero's verification staff see these files. {{ $isWorker ? 'Employers never do.' : 'Workers never do.' }}</p>
+<p>All of these are required before {{ $isWorker ? 'an employer can see your profile' : 'you can post jobs or message workers' }}. Only Obreros' verification staff see these files. {{ $isWorker ? 'Employers never do.' : 'Workers never do.' }}</p>
 <div class="notice small"><strong>No scanner?</strong> <span lang="hil">Wala scanner?</span> A clear phone photo is fine. Lay the paper flat near a window, fit all four corners, and don't use flash. Photos are shrunk on your phone before sending.</div>
 
 @php($types = array_merge($required, $isWorker ? ($needsLicense ? ['license', 'work_photo'] : ['work_photo']) : []))
@@ -62,5 +62,5 @@
   <form method="post" action="{{ route('papers.submit') }}" style="margin-top:20px">@csrf
     <button class="btn primary block" type="submit">Send for verification</button></form>
 @endif
-<p class="small muted" style="margin-top:12px">Registration is free. Obrero will never ask a worker for payment.</p>
+<p class="small muted" style="margin-top:12px">Registration is free. Obreros will never ask a worker for payment.</p>
 @endsection

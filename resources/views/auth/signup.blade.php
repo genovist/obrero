@@ -32,5 +32,5 @@
   @endif
 </form>
 <p style="margin-top:16px">Have an account? <a href="{{ route('login') }}">Log in</a></p>
-<p class="small muted"><x-bi en="No smartphone? Ask a relative to help, or visit the Obrero desk when it opens at your barangay hall." hil="Wala smartphone? Magpabulig sa paryente, ukon magkadto sa Obrero desk sa inyo barangay hall."/></p>
+<p class="small muted"><x-bi en="No smartphone? Ask a relative to help, or visit the Obreros desk when it opens at your barangay hall." hil="Wala smartphone? Magpabulig sa paryente, ukon magkadto sa Obreros desk sa inyo barangay hall."/></p>
 @endsection

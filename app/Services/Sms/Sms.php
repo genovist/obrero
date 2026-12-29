@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Every SMS Obrero sends goes through here, so each one is logged and the
+ * Every SMS Obreros sends goes through here, so each one is logged and the
  * monthly cost is visible. Keep SMS to essentials: codes, verification,
  * new messages and job updates.
  */

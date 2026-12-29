@@ -91,7 +91,7 @@ class NoSmsTest extends TestCase
         $this->actingAs($staff)->post(route('admin.accounts.password', $worker), ['checked' => 1])
             ->assertRedirect(route('admin.accounts', ['q' => $worker->username]));
         $temporary = session('temporary_password');
-        $this->assertMatchesRegularExpression('/^obrero-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $temporary);
+        $this->assertMatchesRegularExpression('/^obreros-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $temporary);
         $this->assertTrue($worker->fresh()->password_must_change);
 
         $this->post('/logout');

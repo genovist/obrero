@@ -28,5 +28,5 @@
   </div>
   <button class="btn primary block" type="submit"><x-bi en="Save new password" hil="I-save ang bag-o nga password"/></button>
 </form>
-<p class="small muted" style="margin-top:16px"><x-bi en="Lost the code too? Bring a valid ID to Obrero staff. After checking it's you, they give you a temporary password." hil="Nadula man ang code? Dal-a ang imo valid ID sa Obrero staff. Pagkatapos nila usisa, hatagan ka nila sang temporaryo nga password."/></p>
+<p class="small muted" style="margin-top:16px"><x-bi en="Lost the code too? Bring a valid ID to Obreros staff. After checking it's you, they give you a temporary password." hil="Nadula man ang code? Dal-a ang imo valid ID sa Obreros staff. Pagkatapos nila usisa, hatagan ka nila sang temporaryo nga password."/></p>
 @endsection

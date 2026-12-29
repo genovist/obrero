@@ -1,4 +1,4 @@
-{{-- How Obrero staff can reach you. Used on the worker and employer profile forms. --}}
+{{-- How Obreros staff can reach you. Used on the worker and employer profile forms. --}}
 <fieldset class="field" style="border:0;padding:0">
   <legend style="font-weight:600;margin-bottom:8px"><x-bi en="How staff can reach you" hil="Paano ka makontak sang staff"/></legend>
   <div class="field"><label for="phone"><x-bi en="Your mobile number (optional)" hil="Imo numero sang cellphone (kon may ara)"/></label>

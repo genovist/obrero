@@ -32,7 +32,7 @@ class RecoveryController extends Controller
             return back()->withInput($request->only('login'))->withErrors(['code' => 'The username or recovery code is wrong.']);
         }
         if ($user->status !== 'active' || $user->isStaff()) {
-            return back()->withErrors(['login' => 'Call the Obrero safety team for help with this account.']);
+            return back()->withErrors(['login' => 'Call the Obreros safety team for help with this account.']);
         }
         if (Passwords::isWeak($request->input('password'), $user->username)) {
             return back()->withInput($request->only('login', 'code'))->withErrors(['password' => 'That password is too easy to guess. Pick another.']);

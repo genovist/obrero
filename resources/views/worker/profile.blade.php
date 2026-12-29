@@ -68,7 +68,7 @@
       <button class="btn small" type="submit">Save settings</button>
     </form>
     <p style="margin-top:12px"><a href="{{ route('papers.index') }}">Your papers</a> · Username: {{ $user->username }} · <a href="{{ route('password.edit') }}">Change password</a></p>
-    <p class="small muted">To delete your account or get a copy of your data, call the Obrero safety team. We answer within 15 days.</p>
+    <p class="small muted">To delete your account or get a copy of your data, call the Obreros safety team. We answer within 15 days.</p>
   </div>
 @endif
 @endsection

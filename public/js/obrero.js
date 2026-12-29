@@ -1,4 +1,4 @@
-// Obrero: small helpers, no framework.
+// Obreros: small helpers, no framework.
 
 // Shrink photos on the phone before upload, so each uses well under 300 KB of data.
 document.querySelectorAll('input[type=file][data-shrink]').forEach(function (input) {
