@@ -33,7 +33,7 @@
 
 <section id="jobs" style="margin-top:40px">
   <h2>Jobs on Obreros <span class="hil" lang="hil">Mga obra sa Obreros</span></h2>
-  <p><x-bi en="Blue-collar and pink-collar jobs are open now. More kinds of work are coming soon." hil="Bukas na ang mga obra nga blue-collar kag pink-collar. Masunod ang iban pa nga klase sang obra."/></p>
+  <p><x-bi en="Blue-collar, pink-collar and no-collar jobs are open now. More kinds of work are coming soon." hil="Bukas na ang mga obra nga blue-collar, pink-collar kag no-collar. Masunod ang iban pa nga klase sang obra."/></p>
   @include('partials.job-groups')
   <p style="margin-top:16px"><a href="{{ route('about') }}#faq">Common questions about jobs on Obreros</a></p>
 </section>

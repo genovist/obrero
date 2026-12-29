@@ -13,7 +13,7 @@ Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 - **Employers:** household or business, papers, find verified workers (search and filters), message workers, post jobs, review applicants (shortlist, agreed, declined with a polite SMS), jobs close when every slot is filled.
 - **Safety:** scam warning when a message asks a worker for a fee, private reports, worker-only number sharing, safety center, draft privacy policy and terms.
 - **Staff:** verification queue, clear or return each paper with a reason (sent by SMS), approve or reject, reports with suspend and ban, and an append-only log of every ID view (super admin).
-- **Data:** Victorias City's 26 barangays and 40 kinds of work in 8 categories (the blue-collar and pink-collar ones are open; the others show "Coming soon"), with license rules for electricians, drivers, caregivers and solar installers.
+- **Data:** Victorias City's 26 barangays and 42 kinds of work in 8 categories (the blue-collar, pink-collar and no-collar ones are open; the others show "Coming soon"), with license rules for electricians, drivers, caregivers and solar installers.
 
 Not yet: barangay desks, City PESO dashboard, job agreements and reviews, boosts and payments (PayMongo).
 

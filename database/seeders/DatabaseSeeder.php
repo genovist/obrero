@@ -57,6 +57,14 @@ class DatabaseSeeder extends Seeder
                 ['dressmaker', 'Dressmaker and tailor', 'Tigtahi', 'none'],
                 ['tutor', 'Tutor', 'Tigtudlo', 'none'],
             ],
+            'creative' => [
+                ['online-freelancer', 'Online freelancer and virtual assistant', 'Freelancer sa internet', 'none'],
+                ['photo-video', 'Photographer and videographer', 'Litratista kag tigkuha sang video', 'none'],
+                ['graphic-artist', 'Graphic artist and sign maker', 'Tigdrowing kag tighimo sang karatula', 'none'],
+                ['musician-host', 'Musician, singer and event host', 'Musikero, manugkanta kag host', 'none'],
+                ['artist-crafts', 'Artist and craft maker', 'Artista kag tighimo sang craft', 'none'],
+                ['errands', 'Errands and odd jobs', 'Sugo kag sari-sari nga obra', 'none'],
+            ],
             'heavy' => [
                 ['sanitation', 'Garbage, drainage and septic cleaning', 'Tiglimpyo sang basura, kanal kag poso negro', 'none'],
             ],
@@ -78,12 +86,6 @@ class DatabaseSeeder extends Seeder
                 ['gardener', 'Gardener and landscaper', 'Hardinero', 'none'],
                 ['organic-farming', 'Organic farming', 'Organiko nga pagpanguma', 'none'],
                 ['recycling', 'Recycling and waste sorting', 'Tigpili sang basura para i-recycle', 'none'],
-            ],
-            'creative' => [
-                ['online-freelancer', 'Online freelancer and virtual assistant', 'Freelancer sa internet', 'none'],
-                ['photo-video', 'Photographer and videographer', 'Litratista kag tigkuha sang video', 'none'],
-                ['graphic-artist', 'Graphic artist and sign maker', 'Tigdrowing kag tighimo sang karatula', 'none'],
-                ['musician-host', 'Musician, singer and event host', 'Musikero, manugkanta kag host', 'none'],
             ],
         ];
         $sort = 0;
