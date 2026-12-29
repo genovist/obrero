@@ -8,7 +8,7 @@
   </optgroup>
 @endforeach
 @if($soon)
-  <optgroup label="Coming soon · Sa indi madugay">
+  <optgroup label="Coming soon">
     @foreach(\App\Models\Trade::comingSoon() as [$en, $hil])<option disabled>{{ $en }} · {{ $hil }}</option>@endforeach
   </optgroup>
 @endif
