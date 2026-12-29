@@ -1,1 +1,2 @@
-<span class="badge soon">Coming soon · <span lang="hil">Sa indi madugay</span></span>
+@php([$en, $hil] = \App\Models\Trade::COMING_SOON)
+<span class="badge soon">{{ $en }} · <span lang="hil">{{ $hil }}</span></span>

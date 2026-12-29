@@ -26,6 +26,9 @@ class Trade extends Model
      */
     public const OPEN_CATEGORIES = ['build', 'labor', 'service'];
 
+    /** The tag on categories that aren't open yet: [English, Hiligaynon]. */
+    public const COMING_SOON = ['Coming soon', 'Sa indi madugay'];
+
     public $timestamps = false;
 
     protected $fillable = ['slug', 'name', 'name_hil', 'category', 'license_rule', 'sort'];
