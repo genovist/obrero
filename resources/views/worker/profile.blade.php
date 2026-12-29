@@ -26,6 +26,14 @@
     <p class="small muted"><x-bi en="Tap a group to see its jobs." hil="Pinduta ang grupo para makita ang mga obra."/></p>
     @foreach($trades as $key => $group)
       @php([$en, $hil] = \App\Models\Trade::CATEGORIES[$key])
+      @if(! \App\Models\Trade::isOpen($key))
+        {{-- Coming soon: only work the worker already had can be kept or removed here. --}}
+        @php($group = $group->whereIn('id', $profile?->trades->pluck('id')->all() ?? []))
+        @if($group->isEmpty())
+          <div class="group soon"><span class="btn-col"><x-bi :en="$en" :hil="$hil"/></span><x-coming-soon/></div>
+          @continue
+        @endif
+      @endif
       <details class="group" @if($group->whereIn('id', $mine)->isNotEmpty()) open @endif>
         <summary><span class="btn-col"><x-bi :en="$en" :hil="$hil"/></span></summary>
         <div class="chips">
@@ -35,8 +43,8 @@
         </div>
       </details>
     @endforeach
-    <x-field-error name="trades"/>
-    <p class="small muted" style="margin-top:8px">{{ $trades->flatten()->filter->needsLicense()->pluck('name')->join(', ', ' and ') }} need a license or certificate. You'll add it with your papers.</p>
+    <x-field-error name="trades"/><x-field-error name="trades.*"/>
+    <p class="small muted" style="margin-top:8px">{{ $trades->only(\App\Models\Trade::OPEN_CATEGORIES)->flatten()->filter->needsLicense()->pluck('name')->join(', ', ' and ') }} need a license or certificate. You'll add it with your papers.</p>
   </fieldset>
   <div class="grid cols-2">
     <div class="field"><label for="years_experience">Years of experience</label>

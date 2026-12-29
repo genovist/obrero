@@ -33,7 +33,7 @@ class WorkerDirectoryController extends Controller
 
         return view('employer.workers', [
             'workers' => $workers,
-            'trades' => Trade::grouped(),
+            'trades' => Trade::openGroups(),
             'barangays' => Barangay::options(),
             'canContact' => $request->user()->isVerified(),
         ]);

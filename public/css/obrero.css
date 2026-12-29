@@ -68,6 +68,7 @@ footer.bottom a { margin-right: 14px; }
 .badge.good { color: var(--good); }
 .badge.warn { color: var(--warn); }
 .badge.bad { color: var(--bad); }
+.badge.soon { color: var(--muted); background: var(--paper); }
 .badge.clay { color: var(--clay-dark); background: var(--clay-tint); }
 .avatar { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; background: var(--clay-tint); flex: none; }
 .price { font-family: var(--serif); font-size: 1.7rem; }
@@ -100,6 +101,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .group summary .hil { font-weight: 400; }
 .group summary:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
 .group .chips { padding: 4px 14px 14px; }
+div.group.soon { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; color: var(--muted); font-weight: 600; background: none; }
+div.group.soon .hil { font-weight: 400; }
 .group p { padding: 0 14px 14px; margin: 0; }
 .collar { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; font-weight: 600; font-size: .88rem; }
 .collar::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); background: var(--dot, #fff); }

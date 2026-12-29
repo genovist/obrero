@@ -20,6 +20,12 @@ class Trade extends Model
         'creative' => ['Freelance and creative', 'Freelance kag mamugnaon nga obra', ['No']],
     ];
 
+    /**
+     * The categories people can use now. The rest show as "Coming soon" and can't be newly chosen.
+     * To open one, add its key here.
+     */
+    public const OPEN_CATEGORIES = ['build', 'labor', 'service'];
+
     public $timestamps = false;
 
     protected $fillable = ['slug', 'name', 'name_hil', 'category', 'license_rule', 'sort'];
@@ -35,6 +41,28 @@ class Trade extends Model
         $trades = static::options()->groupBy('category');
 
         return collect(self::CATEGORIES)->map(fn ($label, $key) => $trades->get($key, collect()))->filter->isNotEmpty();
+    }
+
+    /** Only the categories that are open now: for pickers and filters. */
+    public static function openGroups(): Collection
+    {
+        return static::grouped()->only(self::OPEN_CATEGORIES);
+    }
+
+    public static function isOpen(string $category): bool
+    {
+        return in_array($category, self::OPEN_CATEGORIES, true);
+    }
+
+    /** Categories still to come: key => [English, Hiligaynon, colors]. */
+    public static function comingSoon(): array
+    {
+        return array_diff_key(self::CATEGORIES, array_flip(self::OPEN_CATEGORIES));
+    }
+
+    public function scopeOpen(Builder $q): Builder
+    {
+        return $q->whereIn('trades.category', self::OPEN_CATEGORIES);
     }
 
     /** A filter value from <x-trade-options>: a trade id, or a category key for everything in it. */

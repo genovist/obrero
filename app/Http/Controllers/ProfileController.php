@@ -40,14 +40,20 @@ class ProfileController extends Controller
         $contact = $this->validateContact($request);
 
         if ($user->isWorker()) {
+            // Coming-soon work can't be added, but a worker who already has it may keep it.
+            $allowedTrades = Trade::open()->pluck('id')->merge($user->workerProfile?->trades()->pluck('trades.id') ?? []);
+
             $data = $request->validate($common + [
                 'birthday' => 'required|date|before:-18 years',
                 'trades' => 'required|array|min:1|max:4',
-                'trades.*' => 'exists:trades,id',
+                'trades.*' => Rule::in($allowedTrades),
                 'years_experience' => 'required|integer|min:0|max:60',
                 'daily_rate' => 'required|integer|min:100|max:10000',
                 'about' => 'nullable|string|max:600',
-            ], ['birthday.before' => 'You must be 18 or older to work through Obrero.']);
+            ], [
+                'birthday.before' => 'You must be 18 or older to work through Obrero.',
+                'trades.*.in' => 'That kind of work is coming soon. Please choose one that is open now.',
+            ]);
 
             $profile = $user->workerProfile ?? $user->workerProfile()->make();
             $profile->fill(collect($data)->except('trades')->all());
