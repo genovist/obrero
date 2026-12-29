@@ -1,2 +1,2 @@
-@php([$en, $hil] = \App\Models\Trade::COMING_SOON)
-<span class="badge soon">{{ $en }} · <span lang="hil">{{ $hil }}</span></span>
+{{-- English only on purpose: the owner asked for no Hiligaynon on this tag. --}}
+<span class="badge soon">Coming soon</span>
