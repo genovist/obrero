@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif&display=swap">
-<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=3">
+<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=4">
 </head>
 <body>
 @php($me = auth()->user())

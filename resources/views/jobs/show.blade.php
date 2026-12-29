@@ -4,7 +4,7 @@
 @section('content')
 <p><a href="{{ route('jobs.index') }}">← Jobs</a></p>
 <article class="card">
-  <span class="badge">{{ $job->trade->name }}</span> @if($job->isBoosted())<span class="badge clay">Priority employer</span>@endif
+  <span class="badge">{{ $job->trade->name }}</span> @if($job->isBoosted())<span class="badge blue">Priority employer</span>@endif
   <h1 style="margin-top:10px">{{ $job->title }}</h1>
   <p class="price">₱{{ number_format($job->daily_rate) }}<span class="small muted">/day</span></p>
   <table class="table">

@@ -2,7 +2,7 @@
 <article class="card {{ $job->isBoosted() ? 'accent' : 'soft' }}">
   <div class="row spread">
     <div>
-      @if($job->isBoosted())<span class="badge clay">Priority employer</span>@endif
+      @if($job->isBoosted())<span class="badge blue">Priority employer</span>@endif
       <span class="badge">{{ $job->trade->name }}</span>
     </div>
     <div class="price">₱{{ number_format($job->daily_rate) }}<span class="small muted">/day</span></div>
