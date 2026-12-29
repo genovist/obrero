@@ -11,7 +11,7 @@
     <input id="title" type="text" name="title" value="{{ old('title') }}" placeholder="Roof framing, 2-storey house" required><x-field-error name="title"/></div>
   <div class="field"><label for="trade_id"><x-bi en="Kind of work" hil="Klase sang obra"/></label>
     <select id="trade_id" name="trade_id" required><option value="">Choose...</option>
-      <x-trade-options :groups="$trades" :selected="old('trade_id')" :supply="$supply"/>
+      <x-trade-options :groups="$trades" :selected="old('trade_id')" :supply="$supply" soon/>
     </select><x-field-error name="trade_id"/></div>
   <div class="grid cols-2">
     <div class="field"><label for="workers_needed">Workers needed</label>

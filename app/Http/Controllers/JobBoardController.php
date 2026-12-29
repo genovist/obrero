@@ -21,7 +21,7 @@ class JobBoardController extends Controller
 
         return view('jobs.index', [
             'jobs' => $jobs,
-            'trades' => Trade::grouped(),
+            'trades' => Trade::openGroups(),
             'barangays' => Barangay::options(),
             'applied' => Application::where('worker_id', $request->user()->id)->pluck('job_post_id')->all(),
         ]);

@@ -25,7 +25,7 @@ class JobPostController extends Controller
     public function create(Request $request)
     {
         return view('employer.post-form', [
-            'trades' => Trade::grouped(),
+            'trades' => Trade::openGroups(),
             'barangays' => Barangay::options(),
             'profile' => $request->user()->employerProfile,
             'supply' => WorkerProfile::searchable()->with('trades')->get()
@@ -42,12 +42,12 @@ class JobPostController extends Controller
 
         $data = $request->validate([
             'title' => 'required|string|max:100',
-            'trade_id' => 'required|exists:trades,id',
+            'trade_id' => ['required', Rule::in(Trade::open()->pluck('id'))],
             'workers_needed' => 'required|integer|min:1|max:200',
             'daily_rate' => 'required|integer|min:100|max:10000',
             'barangay_id' => 'required|exists:barangays,id',
             'details' => 'required|string|max:2000',
-        ]);
+        ], ['trade_id.in' => 'That kind of work is coming soon. Please choose one that is open now.']);
 
         $post = $user->jobPosts()->create($data + ['status' => 'open']);
 

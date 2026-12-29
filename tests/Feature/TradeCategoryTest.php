@@ -25,7 +25,7 @@ class TradeCategoryTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('Office work')->assertSee('Obra sa opisina')->assertSee('Bookkeeper');
         $this->actingAs(User::factory()->create())->get('/me')->assertOk()
-            ->assertSee('Green jobs')->assertSee('Solar panel installer')->assertSee('Tigtakod sang solar panel');
+            ->assertSee('Mechanic')->assertSee('Mekaniko')->assertSee('Green jobs')->assertDontSee('Solar panel installer');
     }
 
     public function test_logged_out_visitors_see_every_group_and_its_colors_on_home_and_about(): void
@@ -56,12 +56,47 @@ class TradeCategoryTest extends TestCase
     public function test_directory_filters_by_category(): void
     {
         $this->worker('verified', ['first_name' => 'Karpintero']);
-        $clerk = $this->worker('verified', ['first_name' => 'Klerk']);
-        $clerk->workerProfile->trades()->sync([$this->trade('office-clerk')->id]);
+        $driver = $this->worker('verified', ['first_name' => 'Drayber']);
+        $driver->workerProfile->trades()->sync([$this->trade('driver')->id]);
 
-        $this->actingAs($this->employer())->get('/hire/workers?trade=office')->assertOk()
-            ->assertSee('Klerk E.')->assertDontSee('Karpintero E.');
-        $this->get('/hire/jobs/new')->assertOk()->assertSee('(1 verified)');
+        $this->actingAs($this->employer())->get('/hire/workers?trade=labor')->assertOk()
+            ->assertSee('Drayber E.')->assertDontSee('Karpintero E.');
+        $this->get('/hire/jobs/new')->assertOk()->assertSee('(1 verified)')->assertSee('Coming soon')->assertDontSee('Bookkeeper');
+    }
+
+    public function test_only_blue_and_pink_collar_are_open_and_the_rest_say_coming_soon(): void
+    {
+        $this->assertSame(['build', 'labor', 'service'], Trade::openGroups()->keys()->all());
+        $this->assertSame(4, substr_count($this->get('/')->getContent(), 'badge soon'));
+    }
+
+    public function test_employers_cannot_post_coming_soon_work(): void
+    {
+        $data = ['title' => 'Help', 'workers_needed' => 1, 'daily_rate' => 600, 'barangay_id' => Barangay::first()->id, 'details' => 'Details.'];
+
+        $this->actingAs($this->employer())
+            ->post('/hire/jobs', $data + ['trade_id' => $this->trade('bookkeeper')->id])->assertSessionHasErrors('trade_id');
+        $this->assertSame(0, JobPost::count());
+        $this->post('/hire/jobs', $data + ['trade_id' => $this->trade('mason')->id])->assertSessionHasNoErrors();
+        $this->post('/hire/jobs', $data + ['trade_id' => $this->trade('kasambahay')->id])->assertSessionHasNoErrors();
+        $this->assertSame(2, JobPost::count());
+    }
+
+    public function test_workers_cannot_add_coming_soon_work_but_keep_what_they_had(): void
+    {
+        $data = ['first_name' => 'Teodoro', 'last_name' => 'Espinosa', 'birthday' => '1985-03-14',
+            'barangay_id' => Barangay::first()->id, 'years_experience' => 18, 'daily_rate' => 650];
+        $mason = $this->trade('mason')->id;
+        $bookkeeper = $this->trade('bookkeeper')->id;
+
+        $worker = $this->worker();
+        $this->actingAs($worker)->get('/me')->assertOk()->assertSee('Coming soon')->assertDontSee('name="trades[]" value="'.$bookkeeper.'"', false);
+        $this->post('/me', $data + ['trades' => [$mason, $bookkeeper]])->assertSessionHasErrors('trades.1');
+
+        $worker->workerProfile->trades()->sync([$bookkeeper]);
+        $this->actingAs($worker->fresh())->get('/me')->assertSee('name="trades[]" value="'.$bookkeeper.'"', false);
+        $this->post('/me', $data + ['trades' => [$mason, $bookkeeper]])->assertSessionHasNoErrors();
+        $this->assertEqualsCanonicalizing([$mason, $bookkeeper], $worker->workerProfile->trades()->pluck('trades.id')->all());
     }
 
     private function trade(string $slug): Trade
