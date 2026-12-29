@@ -24,7 +24,7 @@ class Trade extends Model
      * The categories people can use now. The rest show as "Coming soon" and can't be newly chosen.
      * To open one, add its key here.
      */
-    public const OPEN_CATEGORIES = ['build', 'labor'];
+    public const OPEN_CATEGORIES = ['build', 'labor', 'service'];
 
     public $timestamps = false;
 

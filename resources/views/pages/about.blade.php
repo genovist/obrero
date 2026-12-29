@@ -7,7 +7,7 @@
 
 <section id="jobs" style="margin-top:32px">
   <h2>What jobs are on Obrero? <span class="hil" lang="hil">Ano ang mga obra sa Obrero?</span></h2>
-  <p>People sometimes sort jobs by "collar" color, like blue-collar for hands-on work and white-collar for office work. Obrero uses plain names instead. Here is each group and the colors it covers. Blue-collar jobs are open now, and the groups marked "Coming soon" will open later.</p>
+  <p>People sometimes sort jobs by "collar" color, like blue-collar for hands-on work and pink-collar for care and service work. Obrero uses plain names instead. Here is each group and the colors it covers. Blue-collar and pink-collar jobs are open now, and the groups marked "Coming soon" will open later.</p>
   @include('partials.job-groups')
 </section>
 
@@ -19,7 +19,7 @@
     ['How do I choose my kind of work?', 'Paano ako mapili sang akon obra?',
       'Open Me, tap a group to see its jobs, and choose up to 4. They can come from different groups.'],
     ['What does "Coming soon" mean?', 'Ano ang buot silingon sang "Coming soon"?',
-      'We are starting with blue-collar jobs. The other groups are not open yet, so workers can\'t choose them and employers can\'t post jobs in them for now.'],
+      'We are starting with blue-collar and pink-collar jobs. The other groups are not open yet, so workers can\'t choose them and employers can\'t post jobs in them for now.'],
     ['How do I hire someone?', 'Paano ako makakuha sang trabahador?',
       'Register as an employer and send your papers. Once you are verified, you can post a job or message a worker under Find workers.'],
     ['Is it free?', 'Libre bala?',
