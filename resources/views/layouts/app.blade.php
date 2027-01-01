@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif&display=swap">
-<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=6">
+<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=7">
 </head>
 <body>
 @php($me = auth()->user())
@@ -27,14 +27,19 @@
         <a href="{{ route('messages.index') }}" @class(['on' => request()->routeIs('messages.*')])>Messages</a>
         <a href="{{ route('profile.edit') }}" @class(['on' => request()->routeIs('profile.*', 'papers.*')])>Me</a>
       @elseif($me->isEmployer())
-        <a href="{{ route('workers.index') }}" @class(['on' => request()->routeIs('workers.*')])>Find workers</a>
+        <a href="{{ route('home') }}" @class(['on' => request()->routeIs('home')])>Home</a>
+        @if($me->isVerified())<a href="{{ route('workers.index') }}" @class(['on' => request()->routeIs('workers.*')])>Find workers</a>@endif
         <a href="{{ route('posts.index') }}" @class(['on' => request()->routeIs('posts.*')])>My jobs</a>
         <a href="{{ route('messages.index') }}" @class(['on' => request()->routeIs('messages.*')])>Messages</a>
         <a href="{{ route('profile.edit') }}" @class(['on' => request()->routeIs('profile.*', 'papers.*')])>Me</a>
       @else
         <a href="{{ route('admin.queue') }}" @class(['on' => request()->routeIs('admin.queue', 'admin.review')])>Verification</a>
+        @if($me->staff_role === \App\Models\User::CITY_ADMIN)<a href="{{ route('admin.team.mine') }}" @class(['on' => request()->routeIs('admin.team')])>Staff</a>@endif
+        @if($me->staff_role === 'super_admin')<a href="{{ route('admin.cities') }}" @class(['on' => request()->routeIs('admin.cities', 'admin.team')])>Cities</a>@endif
+        @unless($me->isLguStaff())
         <a href="{{ route('admin.reports') }}" @class(['on' => request()->routeIs('admin.reports')])>Reports</a>
         <a href="{{ route('admin.accounts') }}" @class(['on' => request()->routeIs('admin.accounts')])>Accounts</a>
+        @endunless
         @if($me->staff_role === 'super_admin')<a href="{{ route('admin.log') }}" @class(['on' => request()->routeIs('admin.log')])>ID access log</a>@endif
         <a href="{{ route('password.edit') }}" @class(['on' => request()->routeIs('password.edit')])>Password</a>
       @endif

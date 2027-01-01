@@ -90,11 +90,66 @@ class ApiTest extends TestCase
         $this->get('/api/v1/jobs?trade[]=x&barangay=abc')->assertUnprocessable()->assertJsonValidationErrors(['trade', 'barangay']);
     }
 
+    public function test_only_approved_workers_apply_and_the_employer_decides(): void
+    {
+        $job = $this->job();
+        $this->as($this->worker('pending'))->post("/api/v1/jobs/{$job->id}/apply")->assertForbidden()->assertJsonPath('code', 'not_verified');
+
+        $worker = $this->worker();
+        $this->as($worker)->post("/api/v1/jobs/{$job->id}/apply")->assertOk()->assertJsonPath('data.my_application.stage', 'new');
+        $this->post("/api/v1/jobs/{$job->id}/apply")->assertOk();
+        $this->assertSame(1, Application::count());
+        $application = Application::first();
+
+        // Another employer can't see or change it.
+        $this->as($this->employer())->get("/api/v1/hire/jobs/{$job->id}")->assertNotFound();
+        $this->post("/api/v1/hire/jobs/{$job->id}/close")->assertNotFound();
+        $this->post("/api/v1/hire/applications/{$application->id}", ['stage' => 'agreed'])->assertNotFound();
+
+        $res = $this->as($job->employer)->get("/api/v1/hire/jobs/{$job->id}")->assertOk()
+            ->assertJsonPath('data.applications.0.worker.name', 'Teodoro E.');
+        $this->assertStringNotContainsString($worker->phone, $res->getContent());
+        $this->assertStringNotContainsString('Espinosa', $res->getContent());
+
+        $this->post("/api/v1/hire/applications/{$application->id}", ['stage' => 'hired'])->assertUnprocessable();
+        $this->post("/api/v1/hire/applications/{$application->id}", ['stage' => 'agreed'])->assertOk()
+            ->assertJsonPath('data.status', 'closed')->assertJsonPath('data.applications.0.stage', 'agreed');
+        $this->as($this->worker())->post("/api/v1/jobs/{$job->id}/apply")->assertNotFound();
+    }
+
+    public function test_only_approved_employers_post_jobs_and_find_workers(): void
+    {
+        $worker = $this->worker();
+        $hidden = $this->worker('verified', ['hidden' => true]);
+        $data = ['title' => 'Roof', 'trade_id' => $this->trade('carpenter')->id, 'workers_needed' => 2, 'daily_rate' => 700,
+            'barangay_id' => Barangay::first()->id, 'details' => 'Six days.'];
+
+        $this->as($this->employer('pending'));
+        $this->post('/api/v1/hire/jobs', $data)->assertForbidden()->assertJsonPath('code', 'not_verified');
+        $this->get('/api/v1/hire/workers')->assertForbidden();
+        $this->get("/api/v1/hire/workers/{$worker->id}")->assertForbidden();
+        $this->get('/api/v1/hire/jobs')->assertOk()->assertJsonCount(0, 'data');
+        $this->as($worker)->get('/api/v1/hire/workers')->assertForbidden();
+
+        $this->as($this->employer());
+        $this->post('/api/v1/hire/jobs', $data)->assertCreated()->assertJsonPath('data.applications_count', 0);
+        $this->post('/api/v1/hire/jobs', ['trade_id' => $this->trade('bookkeeper')->id] + $data)->assertJsonValidationErrors('trade_id');
+        $this->get('/api/v1/hire/jobs')->assertJsonCount(1, 'data')->assertJsonMissingPath('data.0.applications');
+
+        $this->get('/api/v1/hire/workers?q=carpenter&max_rate=650&available=1')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $worker->id);
+        $this->get('/api/v1/hire/workers?max_rate=100')->assertJsonCount(0, 'data');
+        $this->get("/api/v1/hire/workers/{$hidden->id}")->assertNotFound();
+        $res = $this->get("/api/v1/hire/workers/{$worker->id}")->assertOk();
+        $this->assertEqualsCanonicalizing(['id', 'name', 'verified', 'available', 'years_experience', 'daily_rate', 'about', 'trades',
+            'barangay', 'verified_by', 'verified_at', 'clearance', 'licensed'], array_keys($res->json('data')));
+        $this->assertSame('Teodoro E.', $res->json('data.name'));
+    }
+
     public function test_log_in_see_account_and_log_out(): void
     {
         $worker = $this->worker();
         $res = $this->logIn($worker)->assertCreated()->assertJsonPath('data.user', [
-            'id' => $worker->id, 'username' => $worker->username, 'role' => 'worker', 'name' => 'Teodoro Espinosa', 'verification' => 'verified',
+            'id' => $worker->id, 'username' => $worker->username, 'role' => 'worker', 'name' => 'Teodoro Espinosa', 'verification' => 'verified', 'must_accept_terms' => false,
         ]);
         $this->assertNotNull($res->json('data.expires_at'));
         $other = $worker->createToken('other phone');

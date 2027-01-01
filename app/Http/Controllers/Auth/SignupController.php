@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Agreements;
+use App\Services\Onboarding;
 use App\Services\OtpService;
 use App\Services\Passwords;
 use App\Services\Phone;
@@ -104,7 +106,7 @@ class SignupController extends Controller
     {
         $signup = $request->session()->get('signup');
 
-        return ($signup['verified'] ?? false) ? view('auth.password', ['username' => $signup['username']]) : redirect()->route('signup');
+        return ($signup['verified'] ?? false) ? view('auth.password', ['username' => $signup['username'], 'role' => $signup['role']]) : redirect()->route('signup');
     }
 
     public function store(Request $request)
@@ -138,7 +140,6 @@ class SignupController extends Controller
             'phone' => $signup['phone'],
             'password' => $request->input('password'),
             'role' => $signup['role'],
-            'consented_at' => now(),
             'last_login_at' => now(),
         ]);
         $user->forceFill([
@@ -146,14 +147,15 @@ class SignupController extends Controller
             'phone_verified_at' => ($signup['confirmed'] ?? false) ? now() : null,
         ])->save();
 
+        Agreements::record($user);
+
         $request->session()->forget('signup');
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->passwordConfirmed();
-        $request->session()->put('face_next', route('profile.edit'));
 
         return redirect()->route('recovery.show')
             ->with('recovery_code', $code)
-            ->with('recovery_next', route('face.edit'));
+            ->with('recovery_next', Onboarding::next($user));
     }
 }

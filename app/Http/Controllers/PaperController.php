@@ -26,7 +26,7 @@ class PaperController extends Controller
         return view('papers.index', [
             'profile' => $profile,
             'required' => $required,
-            'documents' => $user->documents()->where('status', '!=', 'deleted')->get()->groupBy('type'),
+            'documents' => $user->documents()->where('status', '!=', 'deleted')->with('reviewer')->get()->groupBy('type'),
             'needsLicense' => $user->isWorker() && $profile->trades()->where('license_rule', '!=', 'none')->exists(),
         ]);
     }
@@ -92,10 +92,10 @@ class PaperController extends Controller
         $user = $request->user();
         $isOwner = $document->user_id === $user->id;
 
-        // Work photos are public to employers once the worker is verified.
-        $publicWorkPhoto = $document->type === 'work_photo' && $document->user->isVerified() && $user->isEmployer();
+        // Work photos are public to approved employers once the worker is verified.
+        $publicWorkPhoto = $document->type === 'work_photo' && $document->user->isVerified() && $user->isEmployer() && $user->isVerified();
 
-        abort_unless($isOwner || $user->canOpenPapers() || $publicWorkPhoto, 403);
+        abort_unless($isOwner || $user->canReview($document->user) || $publicWorkPhoto, 403);
         abort_if($document->path === '', 404);
 
         if (! $isOwner && ! $publicWorkPhoto) {

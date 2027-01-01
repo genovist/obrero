@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Agreements;
 use App\Services\Login;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -76,6 +77,7 @@ class TokenController extends Controller
             'role' => $user->role,
             'name' => $user->profile()?->fullName(),
             'verification' => $user->profile()?->status,
+            'must_accept_terms' => Agreements::needed($user),
         ];
     }
 }

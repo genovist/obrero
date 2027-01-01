@@ -12,30 +12,20 @@ use App\Services\ScamCheck;
 use App\Services\Sms\Sms;
 use Illuminate\Http\Request;
 
-/** Employers: find verified workers and contact them. */
+/** Approved employers (route middleware verified.profile): find verified workers and contact them. */
 class WorkerDirectoryController extends Controller
 {
     public function index(Request $request)
     {
-        $q = trim((string) $request->query('q'));
-
-        $workers = WorkerProfile::searchable()->with(['trades', 'barangay'])
-            ->when($request->query('trade'), fn ($w, $t) => $w->whereHas('trades', fn ($x) => $x->matching($t)))
-            ->when($request->query('barangay'), fn ($w, $b) => $w->where('barangay_id', $b))
-            ->when($request->query('max_rate'), fn ($w, $r) => $w->where('daily_rate', '<=', (int) $r))
-            ->when($request->boolean('available'), fn ($w) => $w->where('available', true))
-            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x
-                ->whereHas('trades', fn ($t) => $t->where('name', 'like', "%{$q}%")->orWhere('name_hil', 'like', "%{$q}%"))
-                ->orWhereHas('barangay', fn ($b) => $b->where('name', 'like', "%{$q}%")->orWhere('alias', 'like', "%{$q}%"))
-                ->orWhere('about', 'like', "%{$q}%")))
-            ->orderByDesc('available')->orderByDesc('years_experience')
+        $workers = WorkerProfile::directory([
+            'available' => $request->boolean('available'),
+        ] + $request->only(['q', 'trade', 'barangay', 'max_rate']))->with(['trades', 'barangay'])
             ->paginate(20)->withQueryString();
 
         return view('employer.workers', [
             'workers' => $workers,
             'trades' => Trade::openGroups(),
             'barangays' => Barangay::options(),
-            'canContact' => $request->user()->isVerified(),
         ]);
     }
 
@@ -47,15 +37,14 @@ class WorkerDirectoryController extends Controller
             'worker' => $worker,
             'profile' => $profile,
             'photos' => $worker->documents()->where('type', 'work_photo')->get(),
+            'clearance' => $worker->documents()->where('type', 'clearance')->where('status', 'cleared')->with('reviewer.barangay', 'reviewer.city')->latest('id')->first(),
             'licenses' => $worker->documents()->where('type', 'license')->where('status', 'cleared')->get(),
-            'canContact' => $request->user()->isVerified(),
         ]);
     }
 
     public function contact(Request $request, User $worker, Sms $sms)
     {
         $employer = $request->user();
-        abort_unless($employer->isVerified(), 403, 'You can message workers once your papers are verified.');
         WorkerProfile::searchable()->where('user_id', $worker->id)->firstOrFail();
 
         $data = $request->validate(['body' => 'required|string|max:1000']);

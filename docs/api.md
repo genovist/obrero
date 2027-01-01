@@ -13,8 +13,18 @@ Base address: `https://obrero.genovist.com/api/v1`. Every response is JSON.
 | `GET /me` | Logged in | The person's own account. |
 | `GET /jobs` | Workers | Open jobs, 20 per page, priority employers first. |
 | `GET /jobs/{id}` | Workers | One job. A closed job opens only for workers who applied to it. |
+| `POST /jobs/{id}/apply` | Approved workers | Applies, with no body. Applying twice is fine. Answers with the job. |
+| `GET /hire/workers` | Approved employers | Verified workers, 20 per page. |
+| `GET /hire/workers/{id}` | Approved employers | One worker, with who approved them. |
+| `GET /hire/jobs` | Employers | The employer's own jobs, 20 per page. |
+| `GET /hire/jobs/{id}` | Employers | One of their jobs, with its applicants in `applications`. |
+| `POST /hire/jobs` | Approved employers | Posts a job: `title`, `trade_id`, `workers_needed`, `daily_rate`, `barangay_id`, `details`. |
+| `POST /hire/jobs/{id}/close` | Employers | Closes a job. |
+| `POST /hire/applications/{id}` | Employers | Moves an applicant: `{"stage": "shortlisted"}`, `agreed`, `declined` or `new`. Answers with the job, which closes by itself when every slot is agreed. |
 
 Filters for `/jobs`: `trade` (a kind of work's `id`, or a category `key` such as `build`), `barangay` (an `id`) and `page`.
+
+Filters for `/hire/workers`: the same, plus `q` (search words), `max_rate` (pesos per day) and `available=1`.
 
 ## Access
 
@@ -30,7 +40,7 @@ POST /login
   "data": {
     "token": "1|abc...",
     "expires_at": "2027-04-01T02:00:00.000000Z",
-    "user": {"id": 2, "username": "teodoro", "role": "worker", "name": "Teodoro Espinosa", "verification": "verified"}
+    "user": {"id": 2, "username": "teodoro", "role": "worker", "name": "Teodoro Espinosa", "verification": "verified", "must_accept_terms": false}
   }
 }
 ```
@@ -46,7 +56,7 @@ Accept: application/json
 - `verification` is `null` (no profile yet), `draft`, `pending`, `needs_fix`, `verified` or `rejected`.
 - Staff can't log in to the app. Staff work stays on the website.
 - Five tries per account in 15 minutes, counted together with the website.
-- Sign-up, papers, a forgotten password and face login are on the website only for now.
+- Sign-up, papers, a forgotten password and face login are on the website only for now. So are messages, photos of a worker's work, and accepting the terms (`must_accept_terms`).
 
 ## Example job
 
@@ -73,6 +83,7 @@ Accept: application/json
 - `license_rule`: `none`, `warn` (without a license, apply as a helper) or `block` (license required).
 - `my_application` is `null`, or the worker's own `stage` (`new`, `shortlisted`, `agreed`, `declined`) and `created_at`.
 - Lists also carry `links` and `meta` for paging.
+- A worker is shown to employers by first name and last initial. Phone numbers, birthdays and papers are never sent.
 - An employer's phone number, full name (for households) and account details are never sent.
 
 ## Errors
@@ -82,7 +93,7 @@ Errors look like `{"message": "..."}`.
 | Code | Meaning |
 |---|---|
 | 401 | No token, or a wrong one. |
-| 403 | Wrong kind of account, suspended, or must choose a new password first. |
-| 404 | Not found, or not open to this worker. |
+| 403 | Wrong kind of account, suspended, must choose a new password first, must accept the current terms on the website (`code`: `agreements_needed`), or not approved yet (`code`: `not_verified`). |
+| 404 | Not found, or not open to this person. |
 | 422 | Something sent is not valid, such as a wrong password or filter. `errors` names it. |
 | 429 | Too many requests (120 a minute per account, 300 per address when logged out), or too many login tries. |

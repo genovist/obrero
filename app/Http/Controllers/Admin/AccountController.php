@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Passwords;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /** Staff: find an account by username or mobile number, and give a temporary password after checking the person's ID. */
@@ -14,6 +13,7 @@ class AccountController extends Controller
 {
     public function index(Request $request)
     {
+        abort_if($request->user()->isLguStaff(), 403); // searches every account, in every city
         $q = (string) $request->query('q');
 
         return view('admin.accounts', [
@@ -34,12 +34,9 @@ class AccountController extends Controller
         $temporary = Passwords::makeTemporary();
         $user->forceFill(['password' => $temporary, 'password_must_change' => true, 'remember_token' => null])->save();
         $user->passkeys()->delete(); // every phone must be set up for face login again
-        $user->tokens()->delete(); // and log in to the app again
 
         // Log out every device that was signed in with the old password.
-        if (config('session.driver') === 'database') {
-            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
-        }
+        $user->endSessions();
         Log::info('Password reset by staff', ['account' => $user->id, 'staff' => $request->user()->id]);
 
         return redirect()->route('admin.accounts', ['q' => $user->username ?? $user->phone])

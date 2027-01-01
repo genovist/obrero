@@ -33,6 +33,12 @@ class WorkerProfile extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** The staff member who approved this account. */
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
     public function barangay(): BelongsTo
     {
         return $this->belongsTo(Barangay::class);
@@ -48,6 +54,23 @@ class WorkerProfile extends Model
     {
         return $q->where('status', 'verified')->where('hidden', false)
             ->whereHas('user', fn ($u) => $u->where('status', 'active'));
+    }
+
+    /** The employers' worker search: searchable workers, filtered, available and experienced first. */
+    public function scopeDirectory(Builder $query, array $filters): Builder
+    {
+        $q = trim((string) ($filters['q'] ?? ''));
+
+        return $query->searchable()
+            ->when($filters['trade'] ?? null, fn ($w, $t) => $w->whereHas('trades', fn ($x) => $x->matching($t)))
+            ->when($filters['barangay'] ?? null, fn ($w, $b) => $w->where('barangay_id', $b))
+            ->when($filters['max_rate'] ?? null, fn ($w, $r) => $w->where('daily_rate', '<=', (int) $r))
+            ->when($filters['available'] ?? false, fn ($w) => $w->where('available', true))
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x
+                ->whereHas('trades', fn ($t) => $t->where('name', 'like', "%{$q}%")->orWhere('name_hil', 'like', "%{$q}%"))
+                ->orWhereHas('barangay', fn ($b) => $b->where('name', 'like', "%{$q}%")->orWhere('alias', 'like', "%{$q}%"))
+                ->orWhere('about', 'like', "%{$q}%")))
+            ->orderByDesc('available')->orderByDesc('years_experience');
     }
 
     public function fullName(): string

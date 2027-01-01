@@ -8,8 +8,9 @@
       {{ $profile->barangay?->label() }} · {{ $subject->prettyPhone() }}@if($subject->contact_phone) · contact {{ $subject->contact_name }} {{ $subject->prettyPhone($subject->contact_phone) }}@endif</p></div>
   <span class="badge">{{ $profile->status }}</span>
 </div>
+@if($profile->status === 'verified')<p class="small">Account approved by {{ $profile->verifier?->approverName() ?? 'Obreros staff' }} on {{ $profile->verified_at?->timezone('Asia/Manila')->format('j M Y') }}.</p>@endif
 @include('admin._reach')
-<div class="notice small">Checklist: the name matches on every paper · the clearance is under 6 months old · photos are legible · the barangay is in Victorias City. For licensed trades, check the number against TESDA, PRC or LTO. <strong>Every view is logged.</strong></div>
+<div class="notice small">Checklist: the name matches on every paper · the clearance is under 6 months old · photos are legible · the barangay on the clearance matches the profile. For licensed trades, check the number against TESDA, PRC or LTO. <strong>Every view is logged.</strong></div>
 @error('approve')<div class="notice bad">{{ $message }}</div>@enderror
 <div class="grid cols-2">
   @foreach($documents as $d)
@@ -22,6 +23,7 @@
       @else
         <p><a href="{{ route('papers.show', [$d, 'reason' => 'Verification queue']) }}" target="_blank">Open PDF</a></p>
       @endif
+      @if($d->status === 'cleared')<p class="small">{{ $d->approvedBy() }}</p>@endif
       @if($d->reason)<p class="small"><strong>Returned because:</strong> {{ $d->reason }}</p>@endif
       <form method="post" action="{{ route('admin.documents.review', $d) }}" class="stack">
         @csrf

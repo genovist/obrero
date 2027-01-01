@@ -5,7 +5,7 @@
 @php($isWorker = auth()->user()->isWorker())
 <h1>Upload your papers</h1>
 <p class="hil" lang="hil">I-upload ang imo mga papeles.</p>
-<p>All of these are required before {{ $isWorker ? 'an employer can see your profile' : 'you can post jobs or message workers' }}. Only Obreros' verification staff see these files. {{ $isWorker ? 'Employers never do.' : 'Workers never do.' }}</p>
+<p>All of these are required before {{ $isWorker ? 'an employer can see your profile' : 'you can see workers or post jobs' }}. Only Obreros staff and the staff of your own city and barangay can open these files, and every time they do, it is recorded. {{ $isWorker ? 'Employers never do.' : 'Workers never do.' }}</p>
 <div class="notice small"><strong>No scanner?</strong> <span lang="hil">Wala scanner?</span> A clear phone photo is fine. Lay the paper flat near a window, fit all four corners, and don't use flash. Photos are shrunk on your phone before sending.</div>
 
 @php($types = array_merge($required, $isWorker ? ($needsLicense ? ['license', 'work_photo'] : ['work_photo']) : []))
@@ -29,7 +29,7 @@
       <div class="paper" style="margin:10px 0">
         @if(str_starts_with($doc->mime, 'image/'))<img class="thumb" src="{{ route('papers.show', $doc) }}" alt="{{ $doc->label() }}">@else<div class="thumb"></div>@endif
         <div>
-          @if($doc->status === 'cleared')<span class="badge good">Cleared</span>
+          @if($doc->status === 'cleared')<span class="badge good">Cleared</span><br><span class="small">{{ $doc->approvedBy() }}</span>
           @elseif($doc->status === 'returned')<span class="badge bad">Needs a new photo</span><br><span class="small"><strong>Why:</strong> {{ $doc->reason }}</span>
           @else<span class="badge warn">Waiting to be checked</span>@endif
           @if($doc->license_number)<br><span class="small">No. {{ $doc->license_number }} · valid until {{ $doc->valid_until?->format('M Y') }}</span>@endif

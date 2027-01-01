@@ -35,6 +35,9 @@ return [
         ],
     ],
 
+    // LGU staff are only invited at these email domains (and their subdomains, like victoriascity.gov.ph).
+    'staff_email_domains' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('STAFF_EMAIL_DOMAINS', 'gov.ph')))))),
+
     'sms' => [
         // log (development: SMS go to the log file) | semaphore (production)
         'driver' => env('SMS_DRIVER', 'log'),

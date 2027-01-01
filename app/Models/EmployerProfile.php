@@ -26,6 +26,12 @@ class EmployerProfile extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** The staff member who approved this account. */
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
     public function barangay(): BelongsTo
     {
         return $this->belongsTo(Barangay::class);

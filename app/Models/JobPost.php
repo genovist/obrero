@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\Rule;
 
 class JobPost extends Model
 {
@@ -14,6 +15,24 @@ class JobPost extends Model
     protected function casts(): array
     {
         return ['boosted_until' => 'datetime'];
+    }
+
+    /** What a new job needs. Used by the website and the API. */
+    public static function rules(): array
+    {
+        return [
+            'title' => 'required|string|max:100',
+            'trade_id' => ['required', Rule::in(Trade::open()->pluck('id'))],
+            'workers_needed' => 'required|integer|min:1|max:200',
+            'daily_rate' => 'required|integer|min:100|max:10000',
+            'barangay_id' => 'required|exists:barangays,id',
+            'details' => 'required|string|max:2000',
+        ];
+    }
+
+    public static function ruleMessages(): array
+    {
+        return ['trade_id.in' => 'That kind of work is coming soon. Please choose one that is open now.'];
     }
 
     public function employer(): BelongsTo

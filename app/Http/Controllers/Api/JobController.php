@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\JobPostResource;
 use App\Models\JobPost;
 use App\Models\User;
+use App\Services\Hiring;
 use Illuminate\Http\Request;
 
 /** The job board, for workers: same jobs, order and filters as JobBoardController. */
@@ -32,6 +33,15 @@ class JobController extends Controller
         abort_unless($post?->isVisibleTo($request->user()), 404, 'Job not found.');
 
         return new JobPostResource($post);
+    }
+
+    public function apply(Request $request, Hiring $hiring, int $job)
+    {
+        $post = JobPost::find($job);
+        abort_unless($post, 404, 'Job not found.');
+        $hiring->apply($post, $request->user());
+
+        return $this->show($request, $job);
     }
 
     /** Only this worker's own application is loaded, never other applicants. */

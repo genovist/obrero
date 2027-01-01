@@ -6,7 +6,7 @@ use App\Models\Application;
 use App\Models\Barangay;
 use App\Models\JobPost;
 use App\Models\Trade;
-use App\Services\Sms\Sms;
+use App\Services\Hiring;
 use Illuminate\Http\Request;
 
 /** The job board, for workers. */
@@ -37,16 +37,9 @@ class JobBoardController extends Controller
         ]);
     }
 
-    public function apply(Request $request, JobPost $jobPost, Sms $sms)
+    public function apply(Request $request, JobPost $jobPost, Hiring $hiring)
     {
-        abort_unless($jobPost->status === 'open', 404);
-
-        $application = Application::firstOrCreate(['job_post_id' => $jobPost->id, 'worker_id' => $request->user()->id]);
-
-        if ($application->wasRecentlyCreated) {
-            $sms->send($jobPost->employer->phone, 'application',
-                "OBREROS: May bag-o nga nag-aplay sa \"{$jobPost->title}\". Tan-awa sa Obreros: ".route('posts.show', $jobPost));
-        }
+        $hiring->apply($jobPost, $request->user());
 
         return back()->with('status', 'You applied. The employer can now see your profile and message you.');
     }
