@@ -68,6 +68,13 @@ class JobPost extends Model
             ->latest();
     }
 
+    /** What other websites may list: open jobs whose employer is still approved and active. */
+    public function scopePublicFeed(Builder $q): Builder
+    {
+        return $q->board()->whereHas('employer', fn ($u) => $u->where('status', 'active')
+            ->whereHas('employerProfile', fn ($p) => $p->where('status', 'verified')));
+    }
+
     /** A worker can open any open job, and a closed one only if they applied to it. Used by the website and the API. */
     public function isVisibleTo(User $worker): bool
     {

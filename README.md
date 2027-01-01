@@ -22,7 +22,9 @@ Not yet: job agreements and reviews, boosts and payments (PayMongo).
 
 ## JSON API
 
-A JSON API for a future mobile app lives under `/api/v1`: job categories and barangays (public), app login for workers and employers, the job board and applying (workers), and finding workers, posting jobs and deciding on applicants (employers). See [docs/api.md](docs/api.md).
+A JSON API lives under `/api/v1`. Other websites can list open jobs from `/public/jobs`, which holds no personal data. A future app can log workers and employers in to find jobs, apply, find workers, post jobs and decide on applicants.
+
+The guide is one static page, [devsite/index.html](devsite/index.html), for devobreros.genovist.com. Point that subdomain's web root at the `devsite` folder of the live checkout; it needs no PHP or database.
 
 ## Run it locally
 

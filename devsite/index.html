@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obreros for developers</title>
+<meta name="description" content="Show open jobs from Obreros on your website, or build an app on the Obreros API.">
+<style>
+:root { --ink:#151c33; --muted:#4d566e; --soft:#cdd5e6; --blue:#0e2a7c; --tint:#e8edf9; --good:#92b171; --code:#f5f7fc; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:20px; }
+body { margin:0; color:var(--ink); background:#fff; font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+a { color:var(--blue); }
+a:focus-visible, button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+.page { display:grid; grid-template-columns:230px minmax(0,780px); gap:56px; max-width:1120px; margin:0 auto; padding:36px 24px 80px; }
+.brand { font:400 1.7rem/1.1 Georgia,serif; margin:0; }
+.brand span { display:block; font:400 .9rem/1.4 system-ui,sans-serif; color:var(--muted); }
+nav { position:sticky; top:36px; align-self:start; }
+nav ul { list-style:none; margin:22px 0 0; padding:0; }
+nav li a { display:block; padding:6px 0; text-decoration:none; }
+nav li a:hover { text-decoration:underline; }
+h1, h2, h3 { font-family:Georgia,serif; font-weight:400; line-height:1.15; }
+h1 { font-size:2.5rem; margin:0 0 .4em; }
+h2 { font-size:1.8rem; margin:0 0 .5em; padding-top:28px; border-top:2px solid var(--ink); }
+h3 { font-size:1.25rem; margin:1.6em 0 .4em; }
+section { margin-top:48px; }
+p { margin:0 0 .9em; }
+.scroll { overflow-x:auto; margin:0 0 1.2em; }
+table { width:100%; border-collapse:collapse; font-size:.94rem; }
+th, td { text-align:left; vertical-align:top; padding:9px 14px 9px 0; border-bottom:1px solid var(--soft); }
+code { font:.9em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:var(--code); padding:1px 5px; border-radius:4px; }
+td:first-child code { white-space:nowrap; }
+pre { background:var(--code); border:1px solid var(--soft); border-radius:6px; padding:16px; overflow-x:auto; margin:0 0 1.2em; }
+pre code { background:none; padding:0; }
+.note { background:var(--tint); border-radius:6px; padding:14px 18px; margin:0 0 1.2em; }
+.note p:last-child { margin:0; }
+#demo { list-style:none; margin:0 0 1.2em; padding:0; border:2px solid var(--ink); border-radius:6px; }
+#demo li { padding:14px 18px; border-bottom:1px solid var(--soft); }
+#demo li:last-child { border:0; }
+#demo small { display:block; color:var(--muted); font-size:.9rem; }
+@media (max-width:820px) {
+  .page { display:block; padding-top:24px; }
+  nav { position:static; }
+  nav ul { display:flex; flex-wrap:wrap; gap:0 18px; margin:12px 0 32px; }
+  h1 { font-size:2rem; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav aria-label="Contents">
+  <p class="brand">Obreros <span>for developers</span></p>
+  <ul>
+    <li><a href="#feed">Public job feed</a></li>
+    <li><a href="#embed">Add jobs to your site</a></li>
+    <li><a href="#lists">Categories and places</a></li>
+    <li><a href="#login">App login</a></li>
+    <li><a href="#workers">For worker accounts</a></li>
+    <li><a href="#employers">For employer accounts</a></li>
+    <li><a href="#errors">Errors and limits</a></li>
+  </ul>
+</nav>
+<main>
+<h1>Show Obreros jobs on your own website</h1>
+<p>Obreros is a verified directory of workers in Victorias City, Negros Occidental. Any website can list its open jobs through the public feed, with no account and no key. Apps can also let people log in to their own Obreros account.</p>
+<p>Every address below starts with <code>https://obrero.genovist.com/api/v1</code> and answers in JSON. Times are in UTC and rates are in Philippine pesos per day.</p>
+
+<section id="feed">
+<h2>Public job feed</h2>
+<div class="scroll"><table>
+<tr><th scope="col">Address</th><th scope="col">What you get</th></tr>
+<tr><td><code>GET /public/jobs</code></td><td>Open jobs from approved employers, 20 per page, priority employers first and then newest.</td></tr>
+<tr><td><code>GET /public/jobs/{id}</code></td><td>One open job. It answers 404 once the job closes.</td></tr>
+</table></div>
+<h3>Filters</h3>
+<div class="scroll"><table>
+<tr><td><code>trade</code></td><td>The <code>id</code> of a kind of work, or a category <code>key</code> such as <code>build</code>.</td></tr>
+<tr><td><code>barangay</code></td><td>The <code>id</code> of a barangay.</td></tr>
+<tr><td><code>per_page</code></td><td>1 to 50.</td></tr>
+<tr><td><code>page</code></td><td>The page number. <code>links.next</code> in each answer holds the next address.</td></tr>
+</table></div>
+<h3>Example answer</h3>
+<pre tabindex="0"><code>{
+  "data": [
+    {
+      "id": 2,
+      "work": {"id": 1, "name": "Carpenter", "name_hil": "Panday", "category": "build"},
+      "daily_rate": 700,
+      "workers_needed": 2,
+      "barangay": {"id": 12, "name": "Barangay XI", "alias": "Gawahon", "municipality": "Victorias City"},
+      "posted_at": "2027-01-01T02:00:00.000000Z",
+      "url": "https://obrero.genovist.com/jobs/2"
+    }
+  ],
+  "links": {"next": null, ...},
+  "meta": {"total": 1, ...}
+}</code></pre>
+<div class="note">
+<p><strong>No personal data.</strong> The feed never includes the employer, applicants, phone numbers or an exact address. It also leaves out the job's title and description, because employers write those themselves and may put a name or number in them. Visitors read the full post on Obreros after they log in.</p>
+</div>
+</section>
+
+<section id="embed">
+<h2>Add jobs to your site</h2>
+<p>Paste this where the list should appear. It works on any page that allows scripts.</p>
+<pre tabindex="0"><code>&lt;ul id="obreros-jobs"&gt;&lt;/ul&gt;
+&lt;script&gt;
+fetch('https://obrero.genovist.com/api/v1/public/jobs?per_page=5')
+  .then(function (answer) { return answer.json(); })
+  .then(function (jobs) {
+    jobs.data.forEach(function (job) {
+      var link = document.createElement('a');
+      link.href = job.url;
+      link.textContent = job.work.name + ', ₱' + job.daily_rate + ' a day, '
+        + job.barangay.name + ', ' + job.barangay.municipality;
+      var item = document.createElement('li');
+      item.appendChild(link);
+      document.getElementById('obreros-jobs').appendChild(item);
+    });
+  });
+&lt;/script&gt;</code></pre>
+<p>Please link each job to its <code>url</code>, so people apply on Obreros, where employers are checked. Workers never pay to apply, so don't charge them for these listings.</p>
+<h3>Live from Obreros</h3>
+<ul id="demo"><li>Loading open jobs…</li></ul>
+</section>
+
+<section id="lists">
+<h2>Categories and places</h2>
+<p>Use these for menus and filters. They are public too.</p>
+<div class="scroll"><table>
+<tr><td><code>GET /categories</code></td><td>Job categories and the kinds of work in each, in English and Hiligaynon. <code>open: false</code> means "Coming soon".</td></tr>
+<tr><td><code>GET /barangays</code></td><td>Barangays, with their city.</td></tr>
+</table></div>
+<p>A kind of work's <code>license_rule</code> is <code>none</code>, <code>warn</code> (without a license, apply as a helper) or <code>block</code> (license required).</p>
+</section>
+
+<section id="login">
+<h2>App login</h2>
+<p>For an Obreros app. People use the same username, or mobile number, and password as on the website. <code>device</code> is a name for the phone.</p>
+<pre tabindex="0"><code>POST /login
+{"login": "juan.delacruz", "password": "...", "device": "Juan's phone"}</code></pre>
+<pre tabindex="0"><code>{
+  "data": {
+    "token": "1|abc...",
+    "expires_at": "2027-04-01T02:00:00.000000Z",
+    "user": {"id": 2, "username": "juan.delacruz", "role": "worker", "name": "Juan Dela Cruz",
+             "verification": "verified", "must_accept_terms": false}
+  }
+}</code></pre>
+<p>Keep the token in the phone's secure storage and send it with every request:</p>
+<pre tabindex="0"><code>Authorization: Bearer &lt;token&gt;
+Accept: application/json</code></pre>
+<div class="scroll"><table>
+<tr><td><code>GET /me</code></td><td>The person's own account, as in <code>user</code> above.</td></tr>
+<tr><td><code>POST /logout</code></td><td>Ends this phone's token. Answers 204 with no body.</td></tr>
+</table></div>
+<ul>
+<li>A token lasts 90 days. It ends sooner if the phone logs out, or the person's password is changed, recovered or reset. On a 401, show the login screen.</li>
+<li><code>verification</code> is <code>null</code> (no profile yet), <code>draft</code>, <code>pending</code>, <code>needs_fix</code>, <code>verified</code> or <code>rejected</code>.</li>
+<li>Staff accounts can't log in to an app.</li>
+<li>Sign-up, papers, messages, face login, a forgotten password and accepting the terms happen on the website for now.</li>
+</ul>
+<div class="note"><p><strong>Never ask people for their Obreros password on another website.</strong> Login is for an Obreros app only. Other websites should use the public feed.</p></div>
+</section>
+
+<section id="workers">
+<h2>For worker accounts</h2>
+<div class="scroll"><table>
+<tr><td><code>GET /jobs</code></td><td>Open jobs in full, 20 per page. Filters: <code>trade</code>, <code>barangay</code>, <code>page</code>.</td></tr>
+<tr><td><code>GET /jobs/{id}</code></td><td>One job. A closed job opens only for workers who applied to it.</td></tr>
+<tr><td><code>POST /jobs/{id}/apply</code></td><td>Applies, with no body. Approved workers only. Applying twice is fine.</td></tr>
+</table></div>
+<p>These add <code>title</code>, <code>details</code>, <code>status</code>, <code>priority</code>, the employer's public name, and <code>my_application</code>. That is <code>null</code>, or the worker's own <code>stage</code> (<code>new</code>, <code>shortlisted</code>, <code>agreed</code> or <code>declined</code>) and <code>created_at</code>. Here the kind of work is called <code>trade</code>.</p>
+</section>
+
+<section id="employers">
+<h2>For employer accounts</h2>
+<div class="scroll"><table>
+<tr><td><code>GET /hire/workers</code></td><td>Verified workers, 20 per page. Approved employers only. Filters: <code>q</code> (search words), <code>trade</code>, <code>barangay</code>, <code>max_rate</code>, <code>available=1</code>, <code>page</code>.</td></tr>
+<tr><td><code>GET /hire/workers/{id}</code></td><td>One worker, with who approved them. Approved employers only.</td></tr>
+<tr><td><code>POST /hire/jobs</code></td><td>Posts a job. Approved employers only. Send <code>title</code>, <code>trade_id</code>, <code>workers_needed</code>, <code>daily_rate</code>, <code>barangay_id</code> and <code>details</code>.</td></tr>
+<tr><td><code>GET /hire/jobs</code></td><td>The employer's own jobs, 20 per page.</td></tr>
+<tr><td><code>GET /hire/jobs/{id}</code></td><td>One of their jobs, with its applicants in <code>applications</code>.</td></tr>
+<tr><td><code>POST /hire/jobs/{id}/close</code></td><td>Closes a job.</td></tr>
+<tr><td><code>POST /hire/applications/{id}</code></td><td>Moves an applicant, such as <code>{"stage": "shortlisted"}</code>. Answers with the job, which closes by itself when every slot is agreed.</td></tr>
+</table></div>
+<p>Employers see a worker's first name and last initial. Phone numbers, birthdays and papers are never sent.</p>
+</section>
+
+<section id="errors">
+<h2>Errors and limits</h2>
+<p>Errors look like <code>{"message": "..."}</code>.</p>
+<div class="scroll"><table>
+<tr><td>401</td><td>No token, or one that ended.</td></tr>
+<tr><td>403</td><td>The account may not do this. <code>code</code> is <code>not_verified</code> when it still needs approval, and <code>agreements_needed</code> when the person must accept the current terms on the website.</td></tr>
+<tr><td>404</td><td>Not found, or not open to this person.</td></tr>
+<tr><td>422</td><td>Something sent is not valid. <code>errors</code> names it.</td></tr>
+<tr><td>429</td><td>Too many requests. Wait a minute, or 15 minutes after five tries at logging in.</td></tr>
+</table></div>
+<p>The limit is 300 requests a minute for each internet address without a login, and 120 a minute for each account. Job lists change a few times a day, so a busy website should keep a copy for about five minutes.</p>
+<p>New fields may be added to answers at any time, so ignore the ones you don't know. Existing fields under <code>/v1</code> won't be removed or renamed.</p>
+</section>
+</main>
+</div>
+<script>
+(function () {
+  var list = document.getElementById('demo');
+  function line(text, small, url) {
+    var li = document.createElement('li'), a = document.createElement(url ? 'a' : 'span');
+    a.textContent = text;
+    if (url) a.href = url;
+    li.appendChild(a);
+    if (small) { var s = document.createElement('small'); s.textContent = small; li.appendChild(s); }
+    list.appendChild(li);
+  }
+  fetch('https://obrero.genovist.com/api/v1/public/jobs?per_page=3')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (jobs) {
+      list.textContent = '';
+      if (!jobs.data.length) line('No open jobs right now.');
+      jobs.data.forEach(function (j) {
+        line(j.work.name + ', ₱' + j.daily_rate.toLocaleString() + ' a day',
+          j.workers_needed + ' needed in ' + j.barangay.name + (j.barangay.alias ? ' (' + j.barangay.alias + ')' : '') + ', ' + j.barangay.municipality, j.url);
+      });
+    })
+    .catch(function () { list.textContent = ''; line('The live list could not load. Please try again later.'); });
+})();
+</script>
+</body>
+</html>

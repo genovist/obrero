@@ -145,6 +145,30 @@ class ApiTest extends TestCase
         $this->assertSame('Teodoro E.', $res->json('data.name'));
     }
 
+    public function test_public_feed_has_no_personal_data_and_only_approved_employers(): void
+    {
+        $job = $this->job('carpenter', 'Call Lorna 09171234567');
+        $job->update(['details' => 'House at 12 Rizal Street']);
+        foreach ([['status' => 'suspended'], []] as $account) {
+            $other = $this->job('driver');
+            $other->employer->forceFill($account)->save();
+            $account ?: $other->employer->employerProfile->forceFill(['status' => 'pending'])->save();
+            $this->get("/api/v1/public/jobs/{$other->id}")->assertNotFound();
+        }
+
+        $res = $this->get('/api/v1/public/jobs', ['Origin' => 'https://example.com'])->assertOk()->assertJsonCount(1, 'data')
+            ->assertHeader('Access-Control-Allow-Origin', '*')->assertJsonPath('data.0.work.name', 'Carpenter');
+        $this->assertEqualsCanonicalizing(['id', 'work', 'daily_rate', 'workers_needed', 'barangay', 'posted_at', 'url'], array_keys($res->json('data.0')));
+        foreach (['Lorna', 'Villanueva', '0917', 'Rizal', $job->employer->username] as $private) {
+            $this->assertStringNotContainsString($private, $res->getContent());
+        }
+
+        $this->get('/api/v1/public/jobs?trade=labor')->assertJsonCount(0, 'data');
+        $this->get('/api/v1/public/jobs?per_page=500')->assertUnprocessable();
+        $job->update(['status' => 'closed']);
+        $this->get("/api/v1/public/jobs/{$job->id}")->assertNotFound();
+    }
+
     public function test_log_in_see_account_and_log_out(): void
     {
         $worker = $this->worker();
