@@ -33,6 +33,7 @@ class AccountController extends Controller
 
         $temporary = Passwords::makeTemporary();
         $user->forceFill(['password' => $temporary, 'password_must_change' => true, 'remember_token' => null])->save();
+        $user->passkeys()->delete(); // every phone must be set up for face login again
 
         // Log out every device that was signed in with the old password.
         if (config('session.driver') === 'database') {

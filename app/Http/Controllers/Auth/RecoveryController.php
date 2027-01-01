@@ -46,11 +46,19 @@ class RecoveryController extends Controller
             'remember_token' => null,
         ])->save();
 
+        // Whoever had the old password may have set up their own phone, so face login starts over.
+        $hadFace = $user->passkeys()->delete() > 0;
+
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->passwordConfirmed();
+        if ($hadFace) {
+            $request->session()->put('face_next', route('home'));
+        }
 
         return redirect()->route('recovery.show')
             ->with('recovery_code', $newCode)
+            ->with('recovery_next', route($hadFace ? 'face.edit' : 'home'))
             ->with('status', 'Your new password is saved. Your old recovery code no longer works.');
     }
 }

@@ -42,7 +42,9 @@ class SignupAndLoginTest extends TestCase
         $response->assertRedirect(route('recovery.show'));
         $code = session('recovery_code');
         $this->assertMatchesRegularExpression('/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/', $code);
-        $this->get(route('recovery.show'))->assertSee($code)->assertSee(route('profile.edit'));
+        $this->get(route('recovery.show'))->assertSee($code)->assertSee(route('face.edit'));
+        $this->get(route('face.edit'))->assertSee('Not now');
+        $this->get(route('face.skip'))->assertRedirect(route('profile.edit'));
 
         $user = User::where('username', 'juan.delacruz')->first();
         $this->assertSame('worker', $user->role);

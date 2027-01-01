@@ -9,11 +9,15 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Passkeys;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Face login uses our own routes (FaceController), which apply the account rules in Services\Login.
+        Passkeys::ignoreRoutes();
+
         $this->app->singleton(SmsSender::class, function () {
             return config('services.sms.driver') === 'semaphore'
                 ? new SemaphoreSmsSender(config('services.sms.semaphore_key'), config('services.sms.sender_name'))
@@ -37,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => $request->user()
             ? Limit::perMinute(120)->by('api:'.$request->user()->id)
             : Limit::perMinute(300)->by('api-ip:'.$request->ip()));
+
+        // Face login: each try takes two requests.
+        RateLimiter::for('face', fn (Request $request) => Limit::perMinute(30)->by('face:'.($request->user()?->id ?? $request->ip())));
 
         // Wrong passwords: 5 tries per account per 15 minutes, 20 per IP per minute.
         RateLimiter::for('login', fn (Request $request) => [

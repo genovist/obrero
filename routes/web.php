@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\QueueController;
 use App\Http\Controllers\Admin\ReportsController;
+use App\Http\Controllers\Auth\FaceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RecoveryController;
@@ -38,6 +39,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/login/code', [LoginController::class, 'showCode'])->name('login.code');
     Route::post('/login/code', [LoginController::class, 'verifyCode'])->middleware('throttle:login')->name('login.verify');
 
+    // Face login: the phone checks the face and signs a challenge (passkeys).
+    Route::post('/login/face/options', [FaceController::class, 'loginOptions'])->middleware('throttle:face')->name('face.login.options');
+    Route::post('/login/face', [FaceController::class, 'login'])->middleware('throttle:face')->name('face.login');
+
     Route::get('/recover', [RecoveryController::class, 'show'])->name('recover');
     Route::post('/recover', [RecoveryController::class, 'recover'])->middleware('throttle:login')->name('recover.attempt');
 });
@@ -52,6 +57,13 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'password.fresh'])->group(function () {
+    // Set up face login on this phone, or remove a phone.
+    Route::get('/face', [FaceController::class, 'edit'])->name('face.edit');
+    Route::post('/face/options', [FaceController::class, 'setupOptions'])->middleware('throttle:face')->name('face.options');
+    Route::post('/face', [FaceController::class, 'store'])->middleware('throttle:face')->name('face.store');
+    Route::get('/face/skip', [FaceController::class, 'skip'])->name('face.skip');
+    Route::delete('/face/{device}', [FaceController::class, 'destroy'])->whereNumber('device')->name('face.destroy');
+
     Route::get('/home', [HomeController::class, 'home'])->name('home');
 
     // Profile and papers, for workers and employers.
