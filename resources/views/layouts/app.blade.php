@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'Obreros') · Obreros Victorias</title>
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="Obreros: a verified directory of trabahadores in Victorias City, Negros Occidental. Free for workers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif&display=swap">
-<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=5">
+<link rel="stylesheet" href="{{ asset('css/obrero.css') }}?v=6">
 </head>
 <body>
 @php($me = auth()->user())
@@ -64,6 +65,6 @@
     <a href="{{ route('terms') }}#outside">Terms and conditions</a>
   </div>
 </aside>
-<script src="{{ asset('js/obrero.js') }}?v=1" defer></script>
+<script src="{{ asset('js/obrero.js') }}?v=2" defer></script>
 </body>
 </html>

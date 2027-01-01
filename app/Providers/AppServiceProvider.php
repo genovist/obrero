@@ -9,11 +9,15 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Passkeys;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Face login uses our own routes (FaceController), which apply the account rules in Services\Login.
+        Passkeys::ignoreRoutes();
+
         $this->app->singleton(SmsSender::class, function () {
             return config('services.sms.driver') === 'semaphore'
                 ? new SemaphoreSmsSender(config('services.sms.semaphore_key'), config('services.sms.sender_name'))
@@ -32,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
                 ? [Limit::perMinutes(10, 3)->by('otp:'.$phone), Limit::perHour(10)->by('otp-ip:'.$request->ip())]
                 : [Limit::perHour(60)->by('signup-ip:'.$request->ip())];
         });
+
+        // Face login: each try takes two requests.
+        RateLimiter::for('face', fn (Request $request) => Limit::perMinute(30)->by('face:'.($request->user()?->id ?? $request->ip())));
 
         // The JSON API. Loose per IP, since many phones on one mobile network can share an address.
         RateLimiter::for('api', fn (Request $request) => $request->user()
