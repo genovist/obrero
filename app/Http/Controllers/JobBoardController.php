@@ -29,7 +29,7 @@ class JobBoardController extends Controller
 
     public function show(Request $request, JobPost $jobPost)
     {
-        abort_if($jobPost->status !== 'open' && ! $jobPost->applications()->where('worker_id', $request->user()->id)->exists(), 404);
+        abort_unless($jobPost->isVisibleTo($request->user()), 404);
 
         return view('jobs.show', [
             'job' => $jobPost->load('trade', 'barangay', 'employer.employerProfile'),

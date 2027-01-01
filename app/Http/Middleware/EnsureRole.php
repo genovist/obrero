@@ -15,6 +15,9 @@ class EnsureRole
         $user = $request->user();
 
         if ($user->status !== 'active') {
+            // The app has a token, not a session to close.
+            abort_if($request->is('api/*'), 403, 'Your account is suspended. Call the Obreros safety team for help.');
+
             Auth::logout();
             $request->session()->invalidate();
 
