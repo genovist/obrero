@@ -7,10 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements PasskeyUser
 {
-    use HasFactory;
+    use HasFactory, PasskeyAuthenticatable;
 
     public const WORKER = 'worker';
 
@@ -47,6 +49,17 @@ class User extends Authenticatable
         }
 
         return static::where('username', mb_strtolower($login))->first();
+    }
+
+    /** The name a phone shows when it asks which account to log in to. */
+    public function getPasskeyUsername(): string
+    {
+        return $this->username ?? $this->phone ?? 'Obreros';
+    }
+
+    public function getPasskeyDisplayName(): string
+    {
+        return $this->getPasskeyUsername();
     }
 
     public function hasPhone(): bool

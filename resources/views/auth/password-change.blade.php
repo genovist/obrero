@@ -26,6 +26,7 @@
   <button class="btn primary block" type="submit"><x-bi en="Save new password" hil="I-save ang bag-o nga password"/></button>
 </form>
 @unless($forced)
+<p style="margin-top:20px"><a href="{{ route('face.edit') }}"><x-bi en="Log in with your face instead: set up this phone" hil="Sulod gamit ang imo guya: i-set up ini nga cellphone"/></a></p>
 <form method="post" action="{{ route('recovery.new') }}" class="card soft" style="margin-top:20px">
   @csrf
   <h3 style="margin-top:0"><x-bi en="Lost your recovery code?" hil="Nadula ang recovery code?"/></h3>

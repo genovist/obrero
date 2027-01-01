@@ -9,6 +9,7 @@ Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 ## What's in this first version
 
 - **Sign-up and login by username and password:** the mobile number is optional (confirmed by SMS code when SMS is on), and people without a phone can add a relative's number for staff. A one-time recovery code is shown at sign-up for a forgotten password; if that's lost too, staff check the person's ID and give a temporary password, which must be changed at the next login. Consent to keep IDs is recorded. Staff with a number need an SMS code on every login when SMS is on.
+- **Face login (optional):** after sign-up, or later from Me, a person can set up their phone and log in with its own face unlock (some phones use a fingerprint or PIN). Obreros keeps a public key, never a face photo or scan. It needs HTTPS and an `APP_URL` that matches the site's address; changing the address means setting phones up again.
 - **Workers:** profile (kinds of work, years, daily rate, barangay), paper uploads (shrunk on the phone to under 300 KB), status of verification, job board, apply, available or hidden.
 - **Employers:** household or business, papers, find verified workers (search and filters), message workers, post jobs, review applicants (shortlist, agreed, declined with a polite SMS), jobs close when every slot is filled.
 - **Safety:** scam warning when a message asks a worker for a fee, private reports, worker-only number sharing, safety center, draft privacy policy and terms.
