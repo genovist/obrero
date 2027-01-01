@@ -7,6 +7,9 @@ use App\Models\Barangay;
 use App\Models\JobPost;
 use App\Models\Trade;
 use App\Models\User;
+use App\Services\Passwords;
+use Database\Factories\UserFactory;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class ApiTest extends TestCase
@@ -85,6 +88,80 @@ class ApiTest extends TestCase
         $this->get('/api/v1/jobs?trade='.$this->trade('carpenter')->id)->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Roof');
         $this->get('/api/v1/jobs?barangay='.Barangay::orderByDesc('id')->first()->id)->assertJsonCount(0, 'data');
         $this->get('/api/v1/jobs?trade[]=x&barangay=abc')->assertUnprocessable()->assertJsonValidationErrors(['trade', 'barangay']);
+    }
+
+    public function test_log_in_see_account_and_log_out(): void
+    {
+        $worker = $this->worker();
+        $res = $this->logIn($worker)->assertCreated()->assertJsonPath('data.user', [
+            'id' => $worker->id, 'username' => $worker->username, 'role' => 'worker', 'name' => 'Teodoro Espinosa', 'verification' => 'verified',
+        ]);
+        $this->assertNotNull($res->json('data.expires_at'));
+        $other = $worker->createToken('other phone');
+
+        $this->withToken($res->json('data.token'))->get('/api/v1/me')->assertOk()->assertJsonPath('data.id', $worker->id);
+        $this->get('/api/v1/jobs')->assertOk();
+        $this->post('/api/v1/logout')->assertNoContent();
+
+        $this->app['auth']->forgetGuards();
+        $this->get('/api/v1/me')->assertUnauthorized();
+        $this->assertSame([$other->accessToken->id], $worker->tokens()->pluck('id')->all());
+    }
+
+    public function test_who_may_not_log_in(): void
+    {
+        $this->post('/api/v1/login')->assertUnprocessable()->assertJsonValidationErrors(['login', 'password', 'device']);
+        $this->logIn($this->worker(), 'wrong password')->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $suspended = $this->worker();
+        $suspended->forceFill(['status' => 'suspended'])->save();
+        $reset = $this->worker();
+        $reset->forceFill(['password_must_change' => true])->save();
+        foreach ([$suspended, $reset, User::factory()->staff('super_admin')->create()] as $user) {
+            $this->logIn($user)->assertForbidden()->assertJsonStructure(['message']);
+        }
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+
+        $this->as($suspended)->get('/api/v1/me')->assertForbidden();
+    }
+
+    public function test_wrong_passwords_are_limited(): void
+    {
+        $worker = $this->worker();
+        foreach (range(1, 5) as $i) {
+            $this->logIn($worker, 'wrong password')->assertUnprocessable();
+        }
+        $this->logIn($worker)->assertTooManyRequests();
+    }
+
+    public function test_a_new_password_logs_the_app_out(): void
+    {
+        $changed = $this->worker();
+        $changed->createToken('phone');
+        $this->actingAs($changed)->post('/password', ['current_password' => UserFactory::PASSWORD,
+            'password' => 'bag-o nga tinago 7731', 'password_confirmation' => 'bag-o nga tinago 7731'])->assertSessionHasNoErrors();
+        $this->assertSame(0, $changed->tokens()->count());
+
+        $reset = $this->worker();
+        $reset->createToken('phone');
+        $this->actingAs(User::factory()->staff('super_admin')->create())
+            ->post("/admin/accounts/{$reset->id}/password", ['checked' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame(0, $reset->tokens()->count());
+
+        $recovered = $this->worker();
+        $recovered->createToken('phone');
+        $recovered->forceFill(['recovery_code' => Passwords::normalizeCode($code = Passwords::makeRecoveryCode())])->save();
+        $this->post('/logout');
+        $this->post('/recover', ['login' => $recovered->username, 'code' => $code,
+            'password' => 'bag-o nga tinago 7731', 'password_confirmation' => 'bag-o nga tinago 7731'])->assertSessionHasNoErrors();
+        $this->assertSame(0, $recovered->tokens()->count());
+    }
+
+    private function logIn(User $user, string $password = UserFactory::PASSWORD): TestResponse
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->post('/api/v1/login', ['login' => $user->username, 'password' => $password, 'device' => 'Test phone']);
     }
 
     /** Use a real token, so the whole login check runs. */

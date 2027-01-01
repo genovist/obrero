@@ -47,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Wrong passwords: 5 tries per account per 15 minutes, 20 per IP per minute.
         RateLimiter::for('login', fn (Request $request) => [
-            Limit::perMinutes(15, 5)->by('login:'.mb_strtolower(trim((string) $request->input('login', $request->user()?->id ?? $request->session()->getId())))),
+            Limit::perMinutes(15, 5)->by('login:'.mb_strtolower(trim((string) $request->input('login') ?: ($request->user()?->id ?? ($request->hasSession() ? $request->session()->getId() : $request->ip()))))),
             Limit::perMinute(20)->by('login-ip:'.$request->ip()),
         ]);
     }

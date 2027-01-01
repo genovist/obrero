@@ -20,7 +20,7 @@ Not yet: barangay desks, City PESO dashboard, job agreements and reviews, boosts
 
 ## JSON API
 
-A read-only JSON API for a future mobile app lives under `/api/v1`: job categories and barangays (public), and the job board (needs a worker's token). See [docs/api.md](docs/api.md).
+A JSON API for a future mobile app lives under `/api/v1`: job categories and barangays (public), app login for workers and employers, and the job board (needs a worker's token). See [docs/api.md](docs/api.md).
 
 ## Run it locally
 
