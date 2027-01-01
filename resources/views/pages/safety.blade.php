@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Safety center')
 @section('content')
-<h1>Deals recorded on Obreros are protected.</h1>
-<p class="hil" lang="hil" style="font-size:1.1rem">Protektado ang kasabutan nga nakasulat sa Obreros.</p>
+<h1>Put your deal in writing on Obreros.</h1>
+<p class="hil" lang="hil" style="font-size:1.1rem">Isulat ang inyo kasabutan sa Obreros.</p>
 <p>If something goes wrong, a written record of the dates and the pay helps your barangay or DOLE act on it. A deal made only by text or word of mouth leaves nothing to show them.</p>
 <div class="grid cols-2" style="margin-top:20px">
   <div class="card">
