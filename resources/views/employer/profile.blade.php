@@ -30,5 +30,5 @@
   @include('partials.contact-fields')
   <button class="btn primary block" type="submit">{{ $profile ? 'Save' : 'Next: send papers' }}</button>
 </form>
-@if($profile)<p style="margin-top:16px"><a href="{{ route('papers.index') }}">Your papers</a> · Username: {{ $user->username }} · <a href="{{ route('password.edit') }}">Change password</a></p>@endif
+@if($profile)<p style="margin-top:16px"><a href="{{ route('papers.index') }}">Your papers</a> · Username: {{ $user->username }} · <a href="{{ route('password.edit') }}">Change password</a> · <a href="{{ route('face.edit') }}">Face login</a></p>@endif
 @endsection

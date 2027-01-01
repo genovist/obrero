@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Login;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 /**
  * Log in with a username (or mobile number) and password.
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Hash;
  */
 class LoginController extends Controller
 {
-    public function __construct(private OtpService $otp) {}
+    public function __construct(private OtpService $otp, private Login $login) {}
 
     public function show()
     {
@@ -26,16 +26,16 @@ class LoginController extends Controller
     {
         $request->validate(['login' => 'required|string|max:120', 'password' => 'required|string|max:72']);
 
-        $user = User::findByLogin($request->input('login'));
+        $user = $this->login->check($request->input('login'), $request->input('password'));
 
-        if (! $user || ! Hash::check($request->input('password'), $user->password)) {
+        if (! $user) {
             return back()->withInput($request->only('login'))->withErrors(['password' => 'The username or password is wrong.']);
         }
-        if ($user->status !== 'active') {
-            return back()->withErrors(['login' => 'This account is suspended. Call the Obreros safety team for help.']);
+        if ($why = $this->login->refusal($user)) {
+            return back()->withErrors(['login' => $why]);
         }
 
-        if ($user->isStaff() && $user->hasPhone() && config('services.sms.codes')) {
+        if ($this->login->needsStaffCode($user)) {
             $this->otp->send($user->phone, 'staff_login');
             $request->session()->put('staff_login', $user->id);
 
@@ -83,14 +83,8 @@ class LoginController extends Controller
 
     private function finish(Request $request, User $user)
     {
-        Auth::login($user, true);
-        $request->session()->regenerate();
-        $user->forceFill(['last_login_at' => now()])->save();
+        $this->login->finish($request, $user);
 
-        if ($user->password_must_change) {
-            return redirect()->route('password.edit');
-        }
-
-        return redirect()->intended(route('home'));
+        return redirect()->to($this->login->destination($user));
     }
 }

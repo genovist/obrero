@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\StaffInvitation;
 use App\Models\User;
 use App\Services\Agreements;
+use App\Services\Login;
 use App\Services\Onboarding;
 use App\Services\Passwords;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class InvitationController extends Controller
             : response()->view('auth.invitation-closed', [], 410);
     }
 
-    public function accept(Request $request, string $token)
+    public function accept(Request $request, string $token, Login $login)
     {
         $invitation = StaffInvitation::findOpen($token);
         if (! $invitation) {
@@ -68,6 +69,7 @@ class InvitationController extends Controller
             ])->save();
             if ($existing) {
                 $user->endSessions();
+                $user->passkeys()->delete(); // every phone must be set up for face login again
             }
             $invitation->forceFill(['user_id' => $user->id, 'accepted_at' => now()])->save();
             Agreements::record($user);
@@ -80,8 +82,7 @@ class InvitationController extends Controller
 
         Auth::logout();
         $request->session()->invalidate();
-        Auth::login($user);
-        $request->session()->regenerate();
+        $login->finish($request, $user);
 
         return redirect(Onboarding::next($user))->with('status', $existing ? 'Your new password is saved.' : 'Your account is active. Welcome to Obreros.');
     }

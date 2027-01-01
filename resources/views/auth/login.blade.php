@@ -4,6 +4,11 @@
 @section('content')
 <h1>Log in</h1>
 <p class="hil" lang="hil">Sulod sa imo account.</p>
+<div data-face-login="{{ route('face.login') }}" data-options="{{ route('face.login.options') }}" hidden style="margin-bottom:16px">
+  <button class="btn block" type="button"><span class="btn-col"><x-bi en="Log in with your face" hil="Sulod gamit ang imo guya"/></span></button>
+  <p class="small muted" style="margin-top:6px">Works if you set it up before on this device. Your device may ask for a fingerprint or PIN instead.</p>
+  <p class="error" role="alert" hidden style="color:var(--bad);font-weight:600"></p>
+</div>
 <form method="post" action="{{ route('login.attempt') }}" class="card">
   @csrf
   <div class="field">

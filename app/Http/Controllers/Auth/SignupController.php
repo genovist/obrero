@@ -152,6 +152,7 @@ class SignupController extends Controller
         $request->session()->forget('signup');
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->passwordConfirmed();
 
         return redirect()->route('recovery.show')
             ->with('recovery_code', $code)

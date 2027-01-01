@@ -78,7 +78,9 @@ class LguStaffTest extends TestCase
         $url = $this->invite(User::factory()->staff()->create(), ['name' => 'Ana Reyes', 'position' => 'PESO Manager', 'email' => 'ana@silaycity.gov.ph', 'staff_role' => 'city_admin', 'barangay_id' => null], $silay);
         $this->post('/logout');
         $this->get($url)->assertOk()->assertSee('Ana Reyes')->assertSee('Silay City');
-        $this->post($url, ['username' => 'ana.reyes'] + self::ACCEPT)->assertRedirect(route('admin.queue'));
+        $this->post($url, ['username' => 'ana.reyes'] + self::ACCEPT)->assertRedirect(route('face.edit'));
+        $this->get(route('face.edit'))->assertOk();
+        $this->get(route('face.skip'))->assertRedirect(route('admin.queue'));
 
         $ana = User::where('username', 'ana.reyes')->firstOrFail();
         $this->assertAuthenticatedAs($ana);
@@ -118,7 +120,7 @@ class LguStaffTest extends TestCase
         $this->post($url, ['username' => 'maria', 'password' => 'mangga ulan', 'password_confirmation' => 'mangga ulan'] + self::ACCEPT)->assertSessionHasErrors('password');
         $this->assertDatabaseMissing('users', ['username' => 'maria']);
 
-        $this->post($url, ['username' => 'maria'] + self::ACCEPT)->assertRedirect(route('admin.queue'));
+        $this->post($url, ['username' => 'maria'] + self::ACCEPT)->assertRedirect(route('face.edit'));
         $this->get($url)->assertStatus(410);
         $this->post($url, ['username' => 'maria2'] + self::ACCEPT)->assertStatus(410);
         $this->assertDatabaseMissing('users', ['username' => 'maria2']);
