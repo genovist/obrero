@@ -36,10 +36,6 @@ class JobPostController extends Controller
     public function store(Request $request)
     {
         $user = $request->user();
-        if (! $user->isVerified()) {
-            return back()->withInput()->withErrors(['title' => 'You can post jobs once your papers are verified.']);
-        }
-
         $data = $request->validate([
             'title' => 'required|string|max:100',
             'trade_id' => ['required', Rule::in(Trade::open()->pluck('id'))],
