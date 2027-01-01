@@ -101,6 +101,30 @@ class HiringTest extends TestCase
         $this->post("/hire/jobs/{$job->id}/close")->assertNotFound();
     }
 
+    public function test_a_suspended_employers_jobs_are_hidden_until_they_are_active_again(): void
+    {
+        $employer = $this->employer();
+        $this->actingAs($employer)->post('/hire/jobs', $this->jobData());
+        $job = JobPost::first();
+        $applied = $this->worker();
+        $this->actingAs($applied)->post("/jobs/{$job->id}/apply");
+
+        foreach (['suspended', 'banned'] as $status) {
+            $employer->forceFill(['status' => $status])->save();
+            $this->actingAs($this->worker());
+            $this->get('/jobs')->assertOk()->assertDontSee('Roof framing');
+            $this->get('/home')->assertOk()->assertDontSee('Roof framing');
+            $this->get("/jobs/{$job->id}")->assertNotFound();
+            $this->post("/jobs/{$job->id}/apply")->assertNotFound();
+            // Someone who already applied can still read it.
+            $this->actingAs($applied)->get("/jobs/{$job->id}")->assertOk();
+        }
+        $this->assertSame(1, Application::count());
+
+        $employer->forceFill(['status' => 'active'])->save();
+        $this->actingAs($this->worker())->get('/jobs')->assertSee('Roof framing');
+    }
+
     public function test_boosted_jobs_come_first(): void
     {
         $employer = $this->employer();
