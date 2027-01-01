@@ -20,7 +20,7 @@ class HomeController extends Controller
         return view('landing', [
             'verifiedWorkers' => WorkerProfile::searchable()->count(),
             'barangays' => Barangay::count(),
-            'openJobs' => JobPost::where('status', 'open')->count(),
+            'openJobs' => JobPost::board()->count(),
             'trades' => Trade::grouped(),
             'featured' => WorkerProfile::searchable()->with(['trades', 'barangay'])->inRandomOrder()->limit(3)->get(),
         ]);

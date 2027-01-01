@@ -15,7 +15,7 @@ class Hiring
     /** Applying twice is fine: it stays one application. */
     public function apply(JobPost $job, User $worker): Application
     {
-        abort_unless($job->status === 'open', 404);
+        abort_unless($job->takesApplications(), 404);
 
         $application = Application::firstOrCreate(['job_post_id' => $job->id, 'worker_id' => $worker->id]);
 

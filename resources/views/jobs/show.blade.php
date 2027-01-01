@@ -23,7 +23,7 @@
     <p><span class="badge good">You applied</span> Stage: {{ ucfirst($application->stage) }}</p>
   @elseif($job->status === 'open' && ! auth()->user()->isVerified())
     @include('jobs._get-verified')
-  @elseif($job->status === 'open')
+  @elseif($job->takesApplications())
     <form method="post" action="{{ route('jobs.apply', $job) }}">@csrf<button class="btn primary block" type="submit"><span class="btn-col"><x-bi en="Apply" hil="Mag-aplay"/></span></button></form>
   @endif
   <p class="small muted" style="margin-top:12px">Your number stays hidden. The employer sees your profile and can message you here.</p>

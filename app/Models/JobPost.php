@@ -60,25 +60,31 @@ class JobPost extends Model
         return $this->boosted_until !== null && $this->boosted_until->isFuture();
     }
 
-    /** Open posts, boosted first, then newest. Boosting only reorders; it hides nothing. */
+    /** Open posts, boosted first, then newest. Boosting only reorders. Posts of suspended or banned employers are hidden until they are active again. */
     public function scopeBoard(Builder $q): Builder
     {
         return $q->where('status', 'open')
+            ->whereHas('employer', fn ($u) => $u->where('status', 'active'))
             ->orderByRaw('CASE WHEN boosted_until IS NOT NULL AND boosted_until > ? THEN 0 ELSE 1 END', [now()])
             ->latest();
     }
 
-    /** What other websites may list: open jobs whose employer is still approved and active. */
+    /** What other websites may list: jobs on the board whose employer is still approved. */
     public function scopePublicFeed(Builder $q): Builder
     {
-        return $q->board()->whereHas('employer', fn ($u) => $u->where('status', 'active')
-            ->whereHas('employerProfile', fn ($p) => $p->where('status', 'verified')));
+        return $q->board()->whereHas('employer.employerProfile', fn ($p) => $p->where('status', 'verified'));
     }
 
-    /** A worker can open any open job, and a closed one only if they applied to it. Used by the website and the API. */
+    /** Open, and posted by an employer who isn't suspended or banned. */
+    public function takesApplications(): bool
+    {
+        return $this->status === 'open' && $this->employer->status === 'active';
+    }
+
+    /** A worker can open any job that takes applications, and another one only if they applied to it. Used by the website and the API. */
     public function isVisibleTo(User $worker): bool
     {
-        return $this->status === 'open' || $this->applications()->where('worker_id', $worker->id)->exists();
+        return $this->takesApplications() || $this->applications()->where('worker_id', $worker->id)->exists();
     }
 
     public function agreedCount(): int
