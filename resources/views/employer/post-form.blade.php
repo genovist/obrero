@@ -4,7 +4,6 @@
 @section('content')
 <h1>Post a job</h1>
 <p>Workers who do the kind of work you pick see it on their home screen. Posting is free.</p>
-@if($profile?->status !== 'verified')<div class="notice warn">You can post jobs once your papers are verified. <a href="{{ route('papers.index') }}">Check your papers</a></div>@endif
 <form method="post" action="{{ route('posts.store') }}" class="card">
   @csrf
   <div class="field"><label for="title">Job title</label>

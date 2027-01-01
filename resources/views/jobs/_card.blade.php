@@ -12,6 +12,8 @@
   <p>{{ \Illuminate\Support\Str::limit($job->details, 160) }}</p>
   @if(in_array($job->id, $applied, true))
     <span class="badge good">Applied</span>
+  @elseif(! auth()->user()->isVerified())
+    @include('jobs._get-verified')
   @else
     <form method="post" action="{{ route('jobs.apply', $job) }}">@csrf<button class="btn primary small" type="submit">Apply · Mag-aplay</button></form>
   @endif

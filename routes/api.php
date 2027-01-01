@@ -13,7 +13,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('/categories', [ReferenceController::class, 'categories'])->name('categories');
     Route::get('/barangays', [ReferenceController::class, 'barangays'])->name('barangays');
 
-    Route::middleware(['auth:sanctum', 'password.fresh', 'role:worker'])->group(function () {
+    Route::middleware(['auth:sanctum', 'password.fresh', 'agreements', 'role:worker'])->group(function () {
         Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
         Route::get('/jobs/{job}', [JobController::class, 'show'])->whereNumber('job')->name('jobs.show');
     });

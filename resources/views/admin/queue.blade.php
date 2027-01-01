@@ -2,6 +2,7 @@
 @section('title', 'Verification queue')
 @section('content')
 <h1>Verification queue</h1>
+@if(auth()->user()->isLguStaff())<p>Workers and employers from {{ auth()->user()->barangay?->label() ?? auth()->user()->city?->name }}.</p>@endif
 <div class="grid cols-3" style="margin-bottom:16px">
   <div class="card soft"><div class="stat">{{ $counts['workers'] + $counts['employers'] }}</div>waiting for review</div>
   <div class="card soft"><div class="stat">{{ $counts['verified'] }}</div>verified workers</div>

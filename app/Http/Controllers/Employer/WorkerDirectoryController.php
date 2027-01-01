@@ -12,7 +12,7 @@ use App\Services\ScamCheck;
 use App\Services\Sms\Sms;
 use Illuminate\Http\Request;
 
-/** Employers: find verified workers and contact them. */
+/** Approved employers (route middleware verified.profile): find verified workers and contact them. */
 class WorkerDirectoryController extends Controller
 {
     public function index(Request $request)
@@ -35,7 +35,6 @@ class WorkerDirectoryController extends Controller
             'workers' => $workers,
             'trades' => Trade::openGroups(),
             'barangays' => Barangay::options(),
-            'canContact' => $request->user()->isVerified(),
         ]);
     }
 
@@ -47,15 +46,14 @@ class WorkerDirectoryController extends Controller
             'worker' => $worker,
             'profile' => $profile,
             'photos' => $worker->documents()->where('type', 'work_photo')->get(),
+            'clearance' => $worker->documents()->where('type', 'clearance')->where('status', 'cleared')->with('reviewer.barangay', 'reviewer.city')->latest('id')->first(),
             'licenses' => $worker->documents()->where('type', 'license')->where('status', 'cleared')->get(),
-            'canContact' => $request->user()->isVerified(),
         ]);
     }
 
     public function contact(Request $request, User $worker, Sms $sms)
     {
         $employer = $request->user();
-        abort_unless($employer->isVerified(), 403, 'You can message workers once your papers are verified.');
         WorkerProfile::searchable()->where('user_id', $worker->id)->firstOrFail();
 
         $data = $request->validate(['body' => 'required|string|max:1000']);

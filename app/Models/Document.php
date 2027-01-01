@@ -28,6 +28,20 @@ class Document extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** The staff member who cleared or returned this paper. */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /** "Approved by Maria Santos, Barangay Secretary, Barangay XI (Gawahon) on 3 Jan 2027", or null while not cleared. */
+    public function approvedBy(): ?string
+    {
+        return $this->status === 'cleared'
+            ? 'Approved by '.($this->reviewer?->approverName() ?? 'Obreros staff').($this->reviewed_at ? ' on '.$this->reviewed_at->timezone('Asia/Manila')->format('j M Y') : '')
+            : null;
+    }
+
     public function label(): string
     {
         return self::LABELS[$this->type][0] ?? $this->type;

@@ -31,17 +31,21 @@
 
   <section>
     @if($profile->status === 'draft')
-      <div class="notice warn"><strong>Send your papers to get verified.</strong> Employers can't find you until a person on our team checks them.
+      <div class="notice warn"><strong>Send your papers to get verified.</strong> You can't apply, and employers can't find you, until your barangay, the city or Obreros checks them.
         <a class="btn primary small" href="{{ route('papers.index') }}" style="margin-left:8px">Send papers</a></div>
     @elseif($profile->status === 'pending')
       <div class="notice"><strong>Your papers are being checked.</strong> <span class="hil" lang="hil">Ginasusi pa ang imo mga papeles.</span>
-        Sent {{ $profile->submitted_at?->timezone('Asia/Manila')->format('j M, g:i A') }}. Usually done within two working days. You can browse and apply to jobs now, but employers can't search for you until you're verified.</div>
+        Sent {{ $profile->submitted_at?->timezone('Asia/Manila')->format('j M, g:i A') }}. Usually done within two working days. You can look at jobs now. Once you're approved, you can apply and employers can find you.</div>
     @elseif($profile->status === 'needs_fix')
       <div class="notice bad"><strong>One paper needs a new photo.</strong> Everything else is fine. <a href="{{ route('papers.index') }}">See which one</a></div>
     @elseif($profile->status === 'rejected')
       <div class="notice bad"><strong>We couldn't verify your account.</strong> Reason: {{ $profile->rejection_reason }}. You can <a href="{{ route('papers.index') }}">send new papers</a>.</div>
     @elseif($profile->hidden)
       <div class="notice warn">Your profile is hidden. Employers can't find you. Turn it back on in <a href="{{ route('profile.edit') }}">Me</a>.</div>
+    @endif
+
+    @if($approved = ($papers->get('clearance')?->approvedBy()))
+      <div class="notice good small"><strong><x-bi en="Barangay clearance" hil="Barangay clearance"/>:</strong> {{ $approved }}.</div>
     @endif
 
     <h2>Jobs near you <span class="hil" lang="hil">Mga obra sa imo lugar</span></h2>

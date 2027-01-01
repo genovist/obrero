@@ -80,7 +80,7 @@ footer.bottom a { margin-right: 14px; }
 
 /* Forms: large tap targets */
 label { display: block; font-weight: 600; margin-bottom: 6px; }
-input[type=text], input[type=tel], input[type=number], input[type=date], input[type=password], input[type=search], select, textarea {
+input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], input[type=password], input[type=search], select, textarea {
   width: 100%; font: 400 1.05rem var(--sans); padding: 12px; border: 2px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); min-height: 48px;
 }
 textarea { min-height: 110px; }

@@ -61,7 +61,7 @@ Errors look like `{"message": "..."}`.
 | Code | Meaning |
 |---|---|
 | 401 | No token, or a wrong one. |
-| 403 | Not a worker, suspended, or must choose a new password first. |
+| 403 | Not a worker, suspended, must choose a new password first, or must accept the current terms and privacy notice on the website first. |
 | 404 | Not found, or not open to this worker. |
 | 422 | A filter is not valid. `errors` names it. |
 | 429 | Too many requests (120 a minute per account, 300 per address when logged out). |

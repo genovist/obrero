@@ -22,7 +22,6 @@
       <button class="btn primary small" type="submit">Search</button>
     </form>
     <p><strong>{{ $workers->total() }} verified {{ \Illuminate\Support\Str::plural('worker', $workers->total()) }}</strong> in Victorias City</p>
-    @unless($canContact)<div class="notice warn small">You can browse now. You can message workers once your papers are verified.</div>@endunless
     <div class="stack">
       @forelse($workers as $w)
         <article class="card soft">
