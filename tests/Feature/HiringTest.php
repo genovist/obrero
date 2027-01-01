@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Application;
+use App\Models\Barangay;
 use App\Models\Conversation;
 use App\Models\JobPost;
 use App\Models\Trade;
+use App\Models\User;
 use App\Services\ScamCheck;
 use Tests\TestCase;
 
@@ -28,14 +30,33 @@ class HiringTest extends TestCase
             ->assertOk()->assertDontSee($worker->phone)->assertDontSee('Espinosa');
     }
 
-    public function test_unverified_employer_cannot_message_or_post(): void
+    public function test_unapproved_employer_cannot_browse_message_or_post(): void
     {
         $worker = $this->worker();
-        $employer = $this->employer('pending');
+        $photo = $this->paper($worker, 'work_photo', 'cleared');
 
-        $this->actingAs($employer)->post("/hire/workers/{$worker->id}/contact", ['body' => 'Hello'])->assertForbidden();
-        $this->post('/hire/jobs', $this->jobData())->assertSessionHasErrors('title');
+        foreach (['draft', 'pending', 'needs_fix', 'rejected'] as $status) {
+            $this->actingAs($this->employer($status))->get('/home')->assertOk()->assertDontSee('Find workers');
+            $this->get('/hire/workers')->assertRedirect('/home')->assertSessionHas('error');
+            $this->get("/hire/workers/{$worker->id}")->assertRedirect('/home');
+            $this->post("/hire/workers/{$worker->id}/contact", ['body' => 'Hello'])->assertRedirect('/home');
+            $this->get('/hire/jobs/new')->assertRedirect('/home');
+            $this->post('/hire/jobs', $this->jobData())->assertRedirect('/home');
+            $this->get("/papers/{$photo->id}")->assertForbidden();
+        }
         $this->assertSame(0, JobPost::count());
+        $this->assertSame(0, Conversation::count());
+    }
+
+    public function test_worker_can_look_at_jobs_but_applies_only_once_approved(): void
+    {
+        $this->actingAs($this->employer())->post('/hire/jobs', $this->jobData());
+        $job = JobPost::first();
+
+        $this->actingAs($this->worker('pending'))->get('/jobs')->assertSee('Roof framing')->assertSee('You can apply once your papers are approved.');
+        $this->get("/jobs/{$job->id}")->assertOk()->assertDontSee('Mag-aplay');
+        $this->post("/jobs/{$job->id}/apply")->assertRedirect('/home')->assertSessionHas('error');
+        $this->assertSame(0, Application::count());
     }
 
     public function test_employer_posts_a_job_and_worker_applies(): void
@@ -125,8 +146,8 @@ class HiringTest extends TestCase
 
         $this->actingAs($worker)->post("/report/{$employer->id}", ['type' => 'unpaid', 'details' => 'Two days unpaid.'])->assertRedirect('/home');
 
-        $this->actingAs(\App\Models\User::factory()->staff('verifier')->create())->get('/admin/reports')->assertForbidden();
-        $this->actingAs(\App\Models\User::factory()->staff('safety')->create())->get('/admin/reports')->assertOk()->assertSee('Two days unpaid.');
+        $this->actingAs(User::factory()->staff('verifier')->create())->get('/admin/reports')->assertForbidden();
+        $this->actingAs(User::factory()->staff('safety')->create())->get('/admin/reports')->assertOk()->assertSee('Two days unpaid.');
     }
 
     private function jobData(array $overrides = []): array
@@ -136,7 +157,7 @@ class HiringTest extends TestCase
             'trade_id' => Trade::where('slug', 'carpenter')->first()->id,
             'workers_needed' => 2,
             'daily_rate' => 700,
-            'barangay_id' => \App\Models\Barangay::first()->id,
+            'barangay_id' => Barangay::first()->id,
             'details' => 'Six days, materials provided.',
         ];
     }

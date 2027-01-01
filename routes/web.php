@@ -1,8 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\QueueController;
 use App\Http\Controllers\Admin\ReportsController;
+use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\Auth\AgreementController;
+use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RecoveryController;
@@ -42,16 +46,22 @@ Route::middleware('guest')->group(function () {
     Route::post('/recover', [RecoveryController::class, 'recover'])->middleware('throttle:login')->name('recover.attempt');
 });
 
+// LGU staff: the emailed link that activates an account or sets a new password.
+Route::get('/invitation/{token}', [InvitationController::class, 'show'])->middleware('throttle:60,1')->name('invitation.show');
+Route::post('/invitation/{token}', [InvitationController::class, 'accept'])->middleware('throttle:20,1')->name('invitation.accept');
+
 // Pick a new password after staff gave a temporary one; see a recovery code once.
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::post('/password', [PasswordController::class, 'update'])->middleware('throttle:login')->name('password.update');
+    Route::get('/agreements', [AgreementController::class, 'show'])->name('agreements.show');
+    Route::post('/agreements', [AgreementController::class, 'store'])->name('agreements.store');
     Route::get('/recovery-code', [PasswordController::class, 'showRecoveryCode'])->name('recovery.show');
     Route::post('/recovery-code', [PasswordController::class, 'newRecoveryCode'])->middleware('throttle:login')->name('recovery.new');
 });
 
-Route::middleware(['auth', 'password.fresh'])->group(function () {
+Route::middleware(['auth', 'password.fresh', 'agreements'])->group(function () {
     Route::get('/home', [HomeController::class, 'home'])->name('home');
 
     // Profile and papers, for workers and employers.
@@ -76,24 +86,27 @@ Route::middleware(['auth', 'password.fresh'])->group(function () {
     Route::middleware('role:worker')->group(function () {
         Route::get('/jobs', [JobBoardController::class, 'index'])->name('jobs.index');
         Route::get('/jobs/{jobPost}', [JobBoardController::class, 'show'])->name('jobs.show');
-        Route::post('/jobs/{jobPost}/apply', [JobBoardController::class, 'apply'])->name('jobs.apply');
+        Route::post('/jobs/{jobPost}/apply', [JobBoardController::class, 'apply'])->middleware('verified.profile')->name('jobs.apply');
     });
 
     // Employers: find workers and post jobs.
     Route::middleware('role:employer')->prefix('hire')->group(function () {
-        Route::get('/workers', [WorkerDirectoryController::class, 'index'])->name('workers.index');
-        Route::get('/workers/{worker}', [WorkerDirectoryController::class, 'show'])->name('workers.show');
-        Route::post('/workers/{worker}/contact', [WorkerDirectoryController::class, 'contact'])->name('workers.contact');
+        // Only once their barangay, city or Obreros approved the account.
+        Route::middleware('verified.profile')->group(function () {
+            Route::get('/workers', [WorkerDirectoryController::class, 'index'])->name('workers.index');
+            Route::get('/workers/{worker}', [WorkerDirectoryController::class, 'show'])->name('workers.show');
+            Route::post('/workers/{worker}/contact', [WorkerDirectoryController::class, 'contact'])->name('workers.contact');
+            Route::get('/jobs/new', [JobPostController::class, 'create'])->name('posts.create');
+            Route::post('/jobs', [JobPostController::class, 'store'])->name('posts.store');
+        });
 
         Route::get('/jobs', [JobPostController::class, 'index'])->name('posts.index');
-        Route::get('/jobs/new', [JobPostController::class, 'create'])->name('posts.create');
-        Route::post('/jobs', [JobPostController::class, 'store'])->name('posts.store');
         Route::get('/jobs/{jobPost}', [JobPostController::class, 'show'])->name('posts.show');
         Route::post('/jobs/{jobPost}/close', [JobPostController::class, 'close'])->name('posts.close');
         Route::post('/applications/{application}', [JobPostController::class, 'stage'])->name('applications.stage');
     });
 
-    // Obreros staff.
+    // Obreros staff, and city and barangay staff for their own area (User::scopeReviewableBy).
     Route::middleware('role:staff')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [QueueController::class, 'index'])->name('queue');
         Route::get('/review/{user}', [QueueController::class, 'show'])->name('review');
@@ -104,6 +117,20 @@ Route::middleware(['auth', 'password.fresh'])->group(function () {
         Route::get('/reports', [ReportsController::class, 'index'])->name('reports');
         Route::post('/reports/{report}', [ReportsController::class, 'update'])->name('reports.update');
         Route::post('/users/{user}/status', [ReportsController::class, 'status'])->name('users.status');
+
+        // Cities and their own staff. TeamController checks who may invite whom.
+        Route::middleware('role:staff,super_admin')->group(function () {
+            Route::get('/cities', [CityController::class, 'index'])->name('cities');
+            Route::post('/cities', [CityController::class, 'store'])->name('cities.store');
+        });
+        Route::get('/team', [TeamController::class, 'mine'])->name('team.mine');
+        Route::get('/cities/{city}/team', [TeamController::class, 'index'])->name('team');
+        Route::post('/cities/{city}/team', [TeamController::class, 'invite'])->middleware('throttle:60,60')->name('team.invite');
+        Route::post('/invitations/{invitation}/resend', [TeamController::class, 'resend'])->middleware('throttle:60,60')->name('invitations.resend');
+        Route::post('/invitations/{invitation}/cancel', [TeamController::class, 'cancel'])->name('invitations.cancel');
+        Route::post('/team/{user}/password', [TeamController::class, 'password'])->middleware('throttle:60,60')->name('team.password');
+        Route::post('/team/{user}/status', [TeamController::class, 'status'])->name('team.status');
+
         Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
         Route::post('/accounts/{user}/password', [AccountController::class, 'resetPassword'])->name('accounts.password');
     });

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Barangay;
+use App\Models\City;
 use App\Models\Trade;
 use Illuminate\Database\Seeder;
 
@@ -22,8 +23,9 @@ class DatabaseSeeder extends Seeder
             ['Barangay XVIII', null], ['Barangay XVIII-A', null], ['Barangay XIX', null], ['Barangay XIX-A', null],
             ['Barangay XX', null], ['Barangay XXI', null],
         ];
+        $city = City::firstOrCreate(['name' => Barangay::PILOT_CITY], ['province' => 'Negros Occidental']);
         foreach ($barangays as $i => [$name, $alias]) {
-            Barangay::updateOrCreate(['name' => $name, 'municipality' => 'Victorias City'], ['alias' => $alias, 'sort' => $i]);
+            Barangay::updateOrCreate(['name' => $name, 'municipality' => $city->name], ['city_id' => $city->id, 'alias' => $alias, 'sort' => $i]);
         }
 
         // license_rule: none | warn (unlicensed allowed, with warnings) | block (license required)

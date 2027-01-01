@@ -11,7 +11,7 @@ use App\Models\WorkerProfile;
 use App\Services\Sms\Sms;
 use Illuminate\Http\Request;
 
-/** Staff: the verification queue. */
+/** Staff: the verification queue. Obreros staff see everyone; city and barangay staff see their own area. */
 class QueueController extends Controller
 {
     public function index(Request $request)
@@ -20,37 +20,38 @@ class QueueController extends Controller
 
         $query = $tab === 'employers' ? EmployerProfile::query() : WorkerProfile::query()->with('trades');
         $status = $request->query('status', 'pending');
+        $mine = fn ($q) => $q->whereHas('user', fn ($u) => $u->reviewableBy($request->user()));
 
         return view('admin.queue', [
             'tab' => $tab,
             'status' => $status,
-            'profiles' => $query->with(['user.documents', 'barangay'])->where('status', $status)->oldest('submitted_at')->paginate(30)->withQueryString(),
+            'profiles' => $query->with(['user.documents', 'barangay'])->where('status', $status)->tap($mine)->oldest('submitted_at')->paginate(30)->withQueryString(),
             'counts' => [
-                'workers' => WorkerProfile::where('status', 'pending')->count(),
-                'employers' => EmployerProfile::where('status', 'pending')->count(),
-                'verified' => WorkerProfile::where('status', 'verified')->count(),
-                'needs_fix' => WorkerProfile::where('status', 'needs_fix')->count() + EmployerProfile::where('status', 'needs_fix')->count(),
+                'workers' => WorkerProfile::where('status', 'pending')->tap($mine)->count(),
+                'employers' => EmployerProfile::where('status', 'pending')->tap($mine)->count(),
+                'verified' => WorkerProfile::where('status', 'verified')->tap($mine)->count(),
+                'needs_fix' => WorkerProfile::where('status', 'needs_fix')->tap($mine)->count() + EmployerProfile::where('status', 'needs_fix')->tap($mine)->count(),
             ],
         ]);
     }
 
     public function show(Request $request, User $user)
     {
-        abort_unless($request->user()->canOpenPapers(), 403);
+        abort_unless($request->user()->canReview($user), 403);
         $profile = $user->profile();
         abort_unless($profile, 404);
 
         return view('admin.review', [
             'subject' => $user,
             'profile' => $profile->load('barangay'),
-            'documents' => $user->documents()->where('status', '!=', 'deleted')->get(),
+            'documents' => $user->documents()->where('status', '!=', 'deleted')->with('reviewer')->get(),
             'required' => $user->isWorker() ? WorkerProfile::REQUIRED_PAPERS : $profile->requiredPapers(),
         ]);
     }
 
     public function reviewDocument(Request $request, Document $document, Sms $sms)
     {
-        abort_unless($request->user()->canOpenPapers(), 403);
+        abort_unless($request->user()->canReview($document->user), 403);
 
         $data = $request->validate([
             'decision' => 'required|in:cleared,returned',
@@ -78,7 +79,7 @@ class QueueController extends Controller
 
     public function approve(Request $request, User $user, Sms $sms)
     {
-        abort_unless($request->user()->canOpenPapers(), 403);
+        abort_unless($request->user()->canReview($user), 403);
         $profile = $user->profile();
         abort_unless($profile, 404);
 
@@ -105,7 +106,7 @@ class QueueController extends Controller
 
     public function reject(Request $request, User $user, Sms $sms)
     {
-        abort_unless($request->user()->canOpenPapers(), 403);
+        abort_unless($request->user()->canReview($user), 403);
         $profile = $user->profile();
         abort_unless($profile, 404);
 

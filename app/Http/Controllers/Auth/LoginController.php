@@ -24,7 +24,7 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate(['login' => 'required|string|max:40', 'password' => 'required|string|max:72']);
+        $request->validate(['login' => 'required|string|max:120', 'password' => 'required|string|max:72']);
 
         $user = User::findByLogin($request->input('login'));
 

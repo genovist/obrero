@@ -1,7 +1,7 @@
 # Obreros
 
 Verified directory of workers (trabahadores): blue-collar, pink-collar and no-collar (freelance) jobs first; heavy sanitation (black-collar), office, tech and green work are coming soon, in Victorias City, Negros Occidental.
-Workers, employers and Obreros staff; barangay desks and the City PESO come later.
+Workers, employers, Obreros staff, and each city's own LGU and barangay staff.
 User and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
 The brand is **Obreros** (renamed from Obrero, December 2026). The web address, repository, `obrero.css`/`obrero.js` and `obrero:` commands keep the old name on purpose.
@@ -13,7 +13,13 @@ The brand is **Obreros** (renamed from Obrero, December 2026). The web address, 
 
 ## Rules
 - Accounts log in with a username (or their mobile number) and a password of 8+ characters; `App\Services\Passwords` holds the rules. The mobile number is optional, since not everyone has one; a relative's `contact_phone` can stand in for staff checks. Forgotten passwords: the one-time recovery code from sign-up (`/recover`), or staff give a temporary password after an ID check (`/admin/accounts`). With `SMS_CODES=true`, a number given at sign-up is confirmed by SMS code and staff with a number need a code on every login; `SMS_CODES=false` (live for now, no paid SMS) skips codes and numbers stay unconfirmed (`phone_verified_at` null), flagged to staff. Never SMS someone with no number (`Sms::send` skips null).
+- Staff roles (`users.staff_role`): Obreros' own `super_admin`, `verifier`, `safety`; a city's own `city_admin`, `lgu` (whole city) and `barangay` (one barangay). A super admin adds a city (`/admin/cities`) and invites its city admin; the city admin invites the rest (`/admin/cities/{city}/team`). Invitations go to government emails only (`STAFF_EMAIL_DOMAINS`), work once for 7 days, and need real email on a live site (`MAIL_MAILER=smtp`).
+- Whose papers a staff member may open or approve is decided only by `User::scopeReviewableBy` / `User::canReview($subject)`; never check a role by hand.
+- Unapproved employers can't see workers or post jobs, and unapproved workers can look at jobs but not apply: route middleware `verified.profile`.
+- Terms and privacy are accepted at sign-up and activation, recorded in the append-only `agreements` table with `config('legal.version')`. Changing that version asks everyone again (middleware `agreements`, needed on every signed-in route).
+- The page after an account is made comes from `App\Services\Onboarding::next`.
 - ID and paper photos go through `App\Services\PaperStore` only: encrypted on the private `papers` disk, streamed by `PaperController`, every non-owner view written to the append-only `access_logs`.
+- A cleared paper shows who approved it (name, position, office). Workers see it on their papers, approved employers see it for the barangay clearance, never the photo.
 - Employers see a worker's first name and last initial; never the phone number unless the worker shares it.
 - Workers never pay. Never add a fee aimed at workers, or lending ads.
 - Every user-facing screen is English with Hiligaynon underneath (`<x-bi en="..." hil="..."/>`).

@@ -18,11 +18,8 @@
     <input id="password_confirmation" type="password" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required>
   </div>
   <label class="check"><input type="checkbox" name="adult" value="1" required> <span>I am 18 years old or older.</span></label>
-  <label class="check"><input type="checkbox" name="terms" value="1" required> <span>I agree to the <a href="{{ route('terms') }}" target="_blank">Terms of Use</a>.</span></label>
-  <label class="check"><input type="checkbox" name="consent" value="1" required>
-    <span>I allow Obreros to keep my ID and clearance to verify me, as explained in the <a href="{{ route('privacy') }}" target="_blank">Privacy policy</a>.
-    <span class="hil" lang="hil">Ginatugutan ko ang Obreros nga tipigan ang akon ID kag clearance.</span></span></label>
-  <x-field-error name="adult"/><x-field-error name="terms"/><x-field-error name="consent"/>
+  @include('partials.agreement-boxes')
+  <x-field-error name="adult"/>
   <button class="btn primary block" type="submit"><x-bi en="Create account" hil="Himua ang account"/></button>
 </form>
 @endsection

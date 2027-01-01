@@ -13,9 +13,11 @@ Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 - **Employers:** household or business, papers, find verified workers (search and filters), message workers, post jobs, review applicants (shortlist, agreed, declined with a polite SMS), jobs close when every slot is filled.
 - **Safety:** scam warning when a message asks a worker for a fee, private reports, worker-only number sharing, safety center, draft privacy policy and terms.
 - **Staff:** verification queue, clear or return each paper with a reason (sent by SMS), approve or reject, reports with suspend and ban, and an append-only log of every ID view (super admin).
+- **City and barangay staff:** a super admin adds a city and invites its city admin; the city admin invites LGU and barangay staff by government email. The emailed link activates the account. They approve workers and employers of their own city or barangay only, and their name, position and office are shown on the barangay clearances they approve.
+- **Approval first:** employers can't see workers or post jobs, and workers can't apply, until approved.
 - **Data:** Victorias City's 26 barangays and 42 kinds of work in 8 categories (the blue-collar, pink-collar and no-collar ones are open; the others show "Coming soon"), with license rules for electricians, drivers, caregivers and solar installers.
 
-Not yet: barangay desks, City PESO dashboard, job agreements and reviews, boosts and payments (PayMongo).
+Not yet: job agreements and reviews, boosts and payments (PayMongo).
 
 ## Run it locally
 
@@ -41,7 +43,7 @@ Set `SMS_CODES=false` (and keep `SMS_DRIVER=log`). Then:
 
 To switch SMS back on: set `SMS_DRIVER=semaphore`, `SEMAPHORE_API_KEY`, `SMS_CODES=true`, then `php artisan config:cache`. Accounts made without SMS stay marked as not confirmed.
 
-Demo logins (password "kape mangga 482913"): worker `teodoro`, employer `edwin.lacson`, staff `demo.staff` (with SMS codes on, read the staff code from the log).
+Demo logins (password "kape mangga 482913"): worker `teodoro`, employer `edwin.lacson`, staff `demo.staff`, city admin `demo.city`, barangay staff `demo.barangay` (with SMS codes on, read the staff code from the log).
 
 ## Deploy to Hostinger (obrero.genovist.com)
 
@@ -53,5 +55,7 @@ Demo logins (password "kape mangga 482913"): worker `teodoro`, employer `edwin.l
 6. Run `php artisan migrate --force --seed`, then `php artisan config:cache route:cache view:cache`.
 7. Create your own account: sign up on the website with a username and password, then run `php artisan obrero:promote <username> --role=super_admin`. (`obrero:staff <username>` also works but asks for the password interactively.)
 8. Add a cron job in hPanel: `* * * * * cd ~/obrero && php artisan schedule:run >> /dev/null 2>&1`.
+
+9. To email invitations to LGU staff, create a mailbox in hPanel and set `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.hostinger.com`, `MAIL_PORT=465`, `MAIL_SCHEME=smtps`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` in `.env`, then run `php artisan config:cache`. Until then the site says email is not set up and sends nothing.
 
 **Back up `APP_KEY`.** Paper photos are encrypted with it; if it's lost, the photos can't be opened.

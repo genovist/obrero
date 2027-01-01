@@ -8,7 +8,7 @@
   <h1 style="margin-top:10px">{{ $job->title }}</h1>
   <p class="price">₱{{ number_format($job->daily_rate) }}<span class="small muted">/day</span></p>
   <table class="table">
-    <tr><th scope="row">Where</th><td>{{ $job->barangay->label() }}, Victorias City</td></tr>
+    <tr><th scope="row">Where</th><td>{{ $job->barangay->place() }}</td></tr>
     <tr><th scope="row">Needed</th><td>{{ $job->workers_needed }} {{ \Illuminate\Support\Str::plural('worker', $job->workers_needed) }}</td></tr>
     <tr><th scope="row">Employer</th><td>{{ $job->employer->employerProfile?->displayName() }} <span class="badge good">Verified</span></td></tr>
     <tr><th scope="row">Posted</th><td>{{ $job->created_at->diffForHumans() }}</td></tr>
@@ -21,6 +21,8 @@
   @endif
   @if($application)
     <p><span class="badge good">You applied</span> Stage: {{ ucfirst($application->stage) }}</p>
+  @elseif($job->status === 'open' && ! auth()->user()->isVerified())
+    @include('jobs._get-verified')
   @elseif($job->status === 'open')
     <form method="post" action="{{ route('jobs.apply', $job) }}">@csrf<button class="btn primary block" type="submit"><span class="btn-col"><x-bi en="Apply" hil="Mag-aplay"/></span></button></form>
   @endif

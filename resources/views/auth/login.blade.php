@@ -8,7 +8,7 @@
   @csrf
   <div class="field">
     <label for="login"><x-bi en="Username or mobile number" hil="Username ukon numero sang cellphone"/></label>
-    <input id="login" type="text" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ old('login') }}" required>
+    <input id="login" type="text" name="login" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ old('login') }}" required>
     <x-field-error name="login"/>
   </div>
   <div class="field">
