@@ -49,6 +49,12 @@ class JobPost extends Model
             ->latest();
     }
 
+    /** A worker can open any open job, and a closed one only if they applied to it. Used by the website and the API. */
+    public function isVisibleTo(User $worker): bool
+    {
+        return $this->status === 'open' || $this->applications()->where('worker_id', $worker->id)->exists();
+    }
+
     public function agreedCount(): int
     {
         return $this->applications()->where('stage', 'agreed')->count();

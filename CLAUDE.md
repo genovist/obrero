@@ -20,11 +20,13 @@ The brand is **Obreros** (renamed from Obrero, December 2026). The web address, 
 - The page after an account is made comes from `App\Services\Onboarding::next`.
 - ID and paper photos go through `App\Services\PaperStore` only: encrypted on the private `papers` disk, streamed by `PaperController`, every non-owner view written to the append-only `access_logs`.
 - A cleared paper shows who approved it (name, position, office). Workers see it on their papers, approved employers see it for the barangay clearance, never the photo.
+- Terms (`/terms`, parts `#workers`, `#employers`, `#outside`, `#everyone`) and the privacy notice (`/privacy`, `#face`) must match what the code does: when a change stores new data or shows data to someone new, update the notice and bump `config/legal.php` `version`. The bar saying deals outside Obreros are not covered stays on every page. Never say Obreros guarantees or protects pay.
 - Employers see a worker's first name and last initial; never the phone number unless the worker shares it.
 - Workers never pay. Never add a fee aimed at workers, or lending ads.
 - Every user-facing screen is English with Hiligaynon underneath (`<x-bi en="..." hil="..."/>`).
 - All SMS go through `App\Services\Sms\Sms` so they're logged. Keep SMS to essentials.
 - Kinds of work are `trades`, grouped by `Trade::CATEGORIES`; the list lives in `DatabaseSeeder`. Only `Trade::OPEN_CATEGORIES` (blue-collar, pink-collar and no-collar for now) can be chosen; the rest show "Coming soon" (that tag is English only, as the owner asked). Add a key there to open one. Show plain category names; "collar" colors appear only in `partials/job-groups` (homepage and About page). Trades that legally need a government license checked first (nurse, teacher, security guard) stay out until that check is enforced.
+- The JSON API (`routes/api.php`, guide in `docs/api.md`) follows the website's rules: what needs a login there needs a token here, behind the same middleware. Put shared rules in middleware or models, not controllers. List output fields one by one in a resource; never return a whole model. Keep `/api/v1` responses backward compatible, since installed apps can't be updated at once.
 - `jobs` is Laravel's queue table; job listings are `job_posts`.
 
 ## Commands

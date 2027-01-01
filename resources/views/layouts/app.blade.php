@@ -58,10 +58,17 @@
 <footer class="bottom">
   <div class="wrap">
     <p><strong>Obreros will never ask a worker for payment.</strong> <span lang="hil">Indi gid magbayad para makakuha sang obra.</span></p>
-    <a href="{{ route('about') }}">About and FAQ</a><a href="{{ route('safety') }}">Safety center</a><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('terms') }}">Terms of use</a>
+    <a href="{{ route('about') }}">About and FAQ</a><a href="{{ route('safety') }}">Safety center</a><a href="{{ route('privacy') }}">Privacy notice</a><a href="{{ route('terms') }}">Terms and conditions</a>
     <p class="small">Victorias City, Negros Occidental · In danger now? Call 911 · DOLE hotline 1349</p>
   </div>
 </footer>
+{{-- Always on screen: what happens outside Obreros is not covered. --}}
+<aside class="cover-bar" aria-label="Deals outside Obreros">
+  <div class="wrap">
+    <p><strong>Transactions outside Obreros are not covered.</strong> <span class="hil" lang="hil">Indi sakop ang transaksyon sa gwa sang Obreros.</span></p>
+    <a href="{{ route('terms') }}#outside">Terms and conditions</a>
+  </div>
+</aside>
 <script src="{{ asset('js/obrero.js') }}?v=1" defer></script>
 </body>
 </html>

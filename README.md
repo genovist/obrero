@@ -19,6 +19,10 @@ Full user and technical guide: https://claude.ai/artifact/RzjxXhCM45hTgsTTjyYk9d
 
 Not yet: job agreements and reviews, boosts and payments (PayMongo).
 
+## JSON API
+
+A read-only JSON API for a future mobile app lives under `/api/v1`: job categories and barangays (public), and the job board (needs a worker's token). See [docs/api.md](docs/api.md).
+
 ## Run it locally
 
 ```sh
@@ -55,7 +59,8 @@ Demo logins (password "kape mangga 482913"): worker `teodoro`, employer `edwin.l
 6. Run `php artisan migrate --force --seed`, then `php artisan config:cache route:cache view:cache`.
 7. Create your own account: sign up on the website with a username and password, then run `php artisan obrero:promote <username> --role=super_admin`. (`obrero:staff <username>` also works but asks for the password interactively.)
 8. Add a cron job in hPanel: `* * * * * cd ~/obrero && php artisan schedule:run >> /dev/null 2>&1`.
-
 9. To email invitations to LGU staff, create a mailbox in hPanel and set `MAIL_MAILER=smtp`, `MAIL_HOST=smtp.hostinger.com`, `MAIL_PORT=465`, `MAIL_SCHEME=smtps`, `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` in `.env`, then run `php artisan config:cache`. Until then the site says email is not set up and sends nothing.
+
+To update the site later: pull the new code, then run `composer install --no-dev --optimize-autoloader` before anything else (a missing package breaks every page), `php artisan migrate --force`, and the three cache commands from step 6.
 
 **Back up `APP_KEY`.** Paper photos are encrypted with it; if it's lost, the photos can't be opened.
