@@ -64,11 +64,11 @@ class TradeCategoryTest extends TestCase
         $this->get('/hire/jobs/new')->assertOk()->assertSee('(1 verified)')->assertSee('Coming soon')->assertDontSee('Bookkeeper');
     }
 
-    public function test_only_blue_and_pink_collar_are_open_and_the_rest_say_coming_soon(): void
+    public function test_only_blue_pink_and_no_collar_are_open_and_the_rest_say_coming_soon(): void
     {
-        $this->assertSame(['build', 'labor', 'service'], Trade::openGroups()->keys()->all());
+        $this->assertSame(['build', 'labor', 'service', 'creative'], Trade::openGroups()->keys()->all());
         $this->assertSame('heavy', $this->trade('sanitation')->category);
-        $this->assertSame(5, substr_count($this->get('/')->getContent(), 'badge soon'));
+        $this->assertSame(4, substr_count($this->get('/')->getContent(), 'badge soon'));
     }
 
     public function test_employers_cannot_post_coming_soon_work(): void
@@ -80,7 +80,8 @@ class TradeCategoryTest extends TestCase
         $this->assertSame(0, JobPost::count());
         $this->post('/hire/jobs', $data + ['trade_id' => $this->trade('mason')->id])->assertSessionHasNoErrors();
         $this->post('/hire/jobs', $data + ['trade_id' => $this->trade('kasambahay')->id])->assertSessionHasNoErrors();
-        $this->assertSame(2, JobPost::count());
+        $this->post('/hire/jobs', $data + ['trade_id' => $this->trade('errands')->id])->assertSessionHasNoErrors();
+        $this->assertSame(3, JobPost::count());
     }
 
     public function test_workers_cannot_add_coming_soon_work_but_keep_what_they_had(): void

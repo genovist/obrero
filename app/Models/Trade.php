@@ -14,18 +14,18 @@ class Trade extends Model
         'build' => ['Construction and repair', 'Konstruksyon kag pagkay-o', ['Blue']],
         'labor' => ['Farm, driving and factory work', 'Uma, pagmaneho kag pabrika', ['Blue']],
         'service' => ['Home, care and service', 'Balay, pag-atipan kag serbisyo', ['Pink']],
+        'creative' => ['Freelance and creative', 'Freelance kag mamugnaon nga obra', ['No']],
         'heavy' => ['Heavy sanitation work', 'Mabug-at nga paglimpyo', ['Black']],
         'office' => ['Office work', 'Obra sa opisina', ['White']],
         'tech' => ['Computer and technical', 'Kompyuter kag teknikal', ['New', 'Gray', 'Purple']],
         'green' => ['Green jobs', 'Obra para sa kapalibutan', ['Green']],
-        'creative' => ['Freelance and creative', 'Freelance kag mamugnaon nga obra', ['No']],
     ];
 
     /**
      * The categories people can use now. The rest show as "Coming soon" and can't be newly chosen.
      * To open one, add its key here.
      */
-    public const OPEN_CATEGORIES = ['build', 'labor', 'service'];
+    public const OPEN_CATEGORIES = ['build', 'labor', 'service', 'creative'];
 
     public $timestamps = false;
 
