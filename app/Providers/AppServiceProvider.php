@@ -40,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
         // Face login: each try takes two requests.
         RateLimiter::for('face', fn (Request $request) => Limit::perMinute(30)->by('face:'.($request->user()?->id ?? $request->ip())));
 
+        // The JSON API. Loose per IP, since many phones on one mobile network can share an address.
+        RateLimiter::for('api', fn (Request $request) => $request->user()
+            ? Limit::perMinute(120)->by('api:'.$request->user()->id)
+            : Limit::perMinute(300)->by('api-ip:'.$request->ip()));
+
         // Wrong passwords: 5 tries per account per 15 minutes, 20 per IP per minute.
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinutes(15, 5)->by('login:'.mb_strtolower(trim((string) $request->input('login', $request->user()?->id ?? $request->session()->getId())))),
