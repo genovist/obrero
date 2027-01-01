@@ -218,6 +218,7 @@ class User extends Authenticatable implements PasskeyUser
     /** Log this person out everywhere. */
     public function endSessions(): void
     {
+        $this->tokens()->delete(); // the app
         if (config('session.driver') === 'database') {
             DB::table(config('session.table', 'sessions'))->where('user_id', $this->id)->delete();
         }

@@ -48,6 +48,7 @@ class RecoveryController extends Controller
 
         // Whoever had the old password may have set up their own phone, so face login starts over.
         $hadFace = $user->passkeys()->delete() > 0;
+        $user->tokens()->delete(); // and the app logs in again
 
         Auth::login($user);
         $request->session()->regenerate();

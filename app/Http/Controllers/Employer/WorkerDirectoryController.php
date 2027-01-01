@@ -17,18 +17,9 @@ class WorkerDirectoryController extends Controller
 {
     public function index(Request $request)
     {
-        $q = trim((string) $request->query('q'));
-
-        $workers = WorkerProfile::searchable()->with(['trades', 'barangay'])
-            ->when($request->query('trade'), fn ($w, $t) => $w->whereHas('trades', fn ($x) => $x->matching($t)))
-            ->when($request->query('barangay'), fn ($w, $b) => $w->where('barangay_id', $b))
-            ->when($request->query('max_rate'), fn ($w, $r) => $w->where('daily_rate', '<=', (int) $r))
-            ->when($request->boolean('available'), fn ($w) => $w->where('available', true))
-            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x
-                ->whereHas('trades', fn ($t) => $t->where('name', 'like', "%{$q}%")->orWhere('name_hil', 'like', "%{$q}%"))
-                ->orWhereHas('barangay', fn ($b) => $b->where('name', 'like', "%{$q}%")->orWhere('alias', 'like', "%{$q}%"))
-                ->orWhere('about', 'like', "%{$q}%")))
-            ->orderByDesc('available')->orderByDesc('years_experience')
+        $workers = WorkerProfile::directory([
+            'available' => $request->boolean('available'),
+        ] + $request->only(['q', 'trade', 'barangay', 'max_rate']))->with(['trades', 'barangay'])
             ->paginate(20)->withQueryString();
 
         return view('employer.workers', [

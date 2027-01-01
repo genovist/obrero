@@ -30,6 +30,7 @@ class PasswordController extends Controller
 
         $forced = $user->password_must_change;
         $user->forceFill(['password' => $request->input('password'), 'password_must_change' => false])->save();
+        $user->tokens()->delete(); // phones with the app log in again with the new password
 
         // After a staff reset the old recovery code is probably lost too, so give a new one.
         if ($forced) {
